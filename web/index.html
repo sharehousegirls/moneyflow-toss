@@ -145,7 +145,7 @@ details.more div{font-size:13.5px;color:var(--sub);margin-top:6px;line-height:1.
 .lgd{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px;font-weight:600}
 .verdict{font-size:20px;font-weight:700;line-height:1.4;margin:0 0 4px;text-wrap:balance}
 table{width:100%;border-collapse:collapse;font-size:15px;margin-top:14px}
-th{font-size:12.5px;color:var(--sub);font-weight:600;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
+th{font-size:12.5px;white-space:nowrap;color:var(--sub);font-weight:600;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
 th:first-child,td:first-child{text-align:left}
 td{padding:12px 4px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
 td:first-child{font-weight:700;white-space:normal}
@@ -167,8 +167,8 @@ td:first-child{font-weight:700;white-space:normal}
 <section class="card">
   <h2>최종 성적표</h2>
   <p class="verdict" id="verdict"></p>
-  <table><thead><tr><th>투자자</th><th>연평균 수익률</th><th>최대 낙폭(MDD)</th></tr></thead><tbody id="tb"></tbody></table>
-  <p class="note">연평균 수익률은 매년 평균 몇 %씩 불어났는지, 최대 낙폭은 가장 높았던 때보다 가장 많이 떨어졌던 비율이에요.</p>
+  <table><thead><tr><th>투자자</th><th>연평균 수익률</th><th>MDD</th></tr></thead><tbody id="tb"></tbody></table>
+  <p class="note">연평균 수익률은 매년 평균 몇 %씩 불어났는지, MDD(최대 낙폭)는 가장 높았던 때보다 가장 많이 떨어졌던 비율이에요. 연말 금액으로 계산해서 한 해 중간의 낙폭은 빠져 있어요.</p>
   <ul class="insight" id="ins"></ul>
 </section>
 <section class="card" id="stkCard">

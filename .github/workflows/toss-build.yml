@@ -1,0 +1,34 @@
+name: 토스 미니앱 번들 빌드 (.ait)
+
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", "toss/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: toss
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - name: 번들 위치
+        run: find . -name "*.ait" -not -path "./node_modules/*" -exec ls -la {} \;
+      - uses: actions/upload-artifact@v4
+        with:
+          name: moneyflow-toss-ait
+          path: |
+            toss/*.ait
+            toss/**/*.ait
+            !toss/node_modules/**
+          if-no-files-found: error
