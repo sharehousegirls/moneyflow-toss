@@ -554,7 +554,7 @@ const MET={buffett:x=>`5년 평균 ROE ${pp(x.roe5)} · 영업이익률 ${pp(x.o
  oneil:x=>`EPS 3년 연평균 ${pp(x.gr3)} · ROE ${pp(x.roe)}`};
 const drawStk=()=>{const ids=STRATS.filter(s=>!s.base).map(s=>s.id);
   $('stabs').innerHTML=ids.map(id=>`<button class="chip" data-id="${id}" aria-pressed="${id===stkTab}">${STRATS.find(s=>s.id===id).name}</button>`).join('');
-  if(!STOCKS){$('stkBody').innerHTML='<div class="wait"><b>기업 데이터를 준비 중이에요</b>다음 업데이트에서 열려요.</div>';return}
+  $('stkCard').hidden=!STOCKS;if(!STOCKS)return;
   if(STOCKS.nolist[stkTab]){$('stkBody').innerHTML=`<div class="wait">${esc(STOCKS.nolist[stkTab])}</div>`;return}
   const L=STOCKS.lists[stkTab],c=STOCKS.criteria[stkTab];
   $('stkBody').innerHTML=`<details class="more"><summary>선별 기준 보기</summary><ol class="crit">${c.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details>`+
