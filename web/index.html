@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>전설의 투자자 대결</title>
+<meta name="claude:search" content="버핏, 그레이엄, 피터 린치, 레이 달리오, 리버모어, 오닐의 투자 규칙을 1928~2025년 실제 미국 자산 연간 수익률에 적용해 대결시키는 투자 시뮬레이션. 시기와 원금을 고르면 연도별로 순위가 바뀌는 레이스와 수익률 그래프, 최종 성적표가 나온다. 투자자마다 세부 조정으로 그 투자자 기준을 통과한 자산 후보를 골라 넣을 수 있다. 토스 미니앱 스타일의 모바일 화면.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* VOICE: 토스처럼 친근하고 단정한 금융 앱 말투, 숫자가 주인공
+   IDEA: 연도마다 순위가 뒤바뀌는 경주 트랙 — 투자자 막대가 달린다
+   PICTURE: 레이스 보드(움직이는 막대 순위) + 자라나는 자산 곡선
+   COLOUR and TYPE: 회색 바탕, 흰 카드, 토스 블루 강조, 투자자별 고유색 / Pretendard
+   LAYOUT: 480px 앱 화면 한 줄 세로 흐름, 하단 고정 CTA */
+:root{color-scheme:light dark;--bg:light-dark(#f2f4f6,#101013);--card:light-dark(#fff,#1d1d22);--ink:light-dark(#191f28,#f2f4f6);--sub:light-dark(#6b7684,#9aa2ad);--line:light-dark(#e5e8eb,#2c2c33);--chip:light-dark(#f2f4f6,#2a2a31);--blue:#3182f6;--red:#f04452;--up:#f04452;--down:#3182f6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.app{max-width:480px;margin:0 auto;padding:0 16px 120px}
+.card{background:var(--card);border-radius:22px;padding:22px 20px;margin-top:12px}
+h1{font-size:26px;line-height:1.25;margin:0;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:19px;margin:0 0 14px;font-weight:700;letter-spacing:-.01em}
+.sub{color:var(--sub);font-size:14px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<style>
+.top{padding:28px 4px 6px}
+.top .sub{margin-top:8px}
+</style>
+<header class="top">
+  <h1>전설의 투자자들,<br>같은 시장에서 붙으면 누가 이길까?</h1>
+  <p class="sub">1928~2025년 실제 미국 시장 수익률에 투자 대가들의 원칙을 그대로 적용해 봐요.</p>
+</header>
+
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:0;background:var(--chip);border-radius:12px;padding:10px 14px;min-height:44px;font-size:15px;font-weight:600;color:var(--sub)}
+.chip[aria-pressed=true]{background:var(--blue);color:#fff}
+.chip small{display:block;font-size:12px;font-weight:500;opacity:.8}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:14px}
+label.f{display:block;font-size:13px;color:var(--sub)}
+select{width:100%;margin-top:4px;font:inherit;font-size:16px;font-weight:600;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:46px}
+.lbl{font-size:14px;color:var(--sub);margin:18px 0 8px;font-weight:600}
+</style>
+<section class="card" id="setup">
+  <h2>언제 투자를 시작할까요?</h2>
+  <div class="chips" id="scen"></div>
+  <div class="row2">
+    <label class="f">시작 연도<select id="ys"></select></label>
+    <label class="f">끝 연도<select id="ye"></select></label>
+  </div>
+  <div class="lbl">처음 넣을 돈</div>
+  <div class="chips" id="amts"></div>
+</section>
+
+<style>
+.inv{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.inv:first-of-type{border-top:0}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px}
+.inv b{font-size:16px}
+.tag{font-size:12px;font-weight:600;padding:2px 7px;border-radius:6px;background:var(--chip);color:var(--sub);margin-left:6px;white-space:nowrap}
+.inv p{margin:2px 0 0;font-size:13.5px;color:var(--sub);line-height:1.45}
+.tg{width:52px;height:32px;border-radius:16px;border:0;background:var(--line);position:relative;transition:background .2s}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:transform .2s}
+.tg[aria-pressed=true]{background:var(--blue)}
+.tg[aria-pressed=true]::after{transform:translateX(20px)}
+details.more{margin-top:6px}
+details.more summary{font-size:13px;color:var(--blue);cursor:pointer;font-weight:600}
+details.more div{font-size:13.5px;color:var(--sub);margin-top:6px;line-height:1.55}
+.grp{font-size:13px;color:var(--sub);font-weight:600;margin:16px 0 0}
+</style>
+<section class="card">
+  <h2>누구를 출전시킬까요?</h2>
+  <div id="invs"></div>
+</section>
+
+<style>
+.race{display:none}
+.race.on{display:block}
+.yr{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.yr strong{font-size:clamp(40px,12vw,52px);font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.ev{min-height:44px;margin:8px 0 14px;font-size:15px;font-weight:600}
+.ev span{display:inline-block;background:var(--chip);border-radius:10px;padding:6px 10px}
+.board{position:relative}
+.ln{position:absolute;left:0;right:0;height:60px;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.ln .hd{display:flex;align-items:center;gap:8px;font-size:14px}
+.ln .rk{width:18px;font-weight:700;color:var(--sub);font-variant-numeric:tabular-nums}
+.ln .nm{font-weight:700;white-space:nowrap}
+.ln .hold{color:var(--sub);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.ln .val{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ln .trk{height:10px;border-radius:5px;background:var(--chip);margin:6px 0 0 26px;overflow:hidden}
+.ln .bar{height:100%;border-radius:5px;transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.ln .chg{font-size:12px;font-weight:600;margin-left:4px;white-space:nowrap}
+.ctrl{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.btn2{border:0;background:var(--chip);border-radius:12px;padding:0 14px;min-height:44px;font-weight:600;font-size:15px}
+.fig{position:relative;height:240px;margin-top:6px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.note{font-size:12px;color:var(--sub);margin-top:6px}
+</style>
+<section class="card race" id="race">
+  <div class="yr"><strong id="yNow">1929</strong><span class="sub" id="yProg"></span></div>
+  <div class="ev" id="ev"></div>
+  <div class="board" id="board"></div>
+  <div class="ctrl">
+    <button class="btn2" id="bPlay">일시정지</button>
+    <button class="btn2" id="bSpeed">속도 1배</button>
+    <button class="btn2" id="bSkip">결과 바로 보기</button>
+  </div>
+</section>
+
+<section class="card race" id="chartCard">
+  <h2>자산이 이렇게 불어났어요</h2>
+  <div class="fig"><svg id="chart" role="img" aria-label="투자자별 자산 변화 그래프"></svg></div>
+  <p class="note" id="scaleNote"></p>
+</section>
+
+<style>
+.verdict{font-size:20px;font-weight:700;line-height:1.4;margin:0 0 4px;text-wrap:balance}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:14px}
+th{font-size:12px;color:var(--sub);font-weight:600;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+td{padding:11px 4px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
+td:first-child{font-weight:700}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.pos{color:var(--up)}.neg{color:var(--down)}
+.insight{margin:14px 0 0;padding:0;list-style:none}
+.insight li{padding:10px 0;border-top:1px solid var(--line);font-size:14.5px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--sub);font-weight:500}.stack td:empty{display:none}}
+</style>
+<section class="card race" id="result">
+  <h2>최종 성적표</h2>
+  <p class="verdict" id="verdict"></p>
+  <table class="stack"><thead><tr><th>투자자</th><th>최종 금액</th><th>연평균</th><th>최대 낙폭</th><th>최악의 해</th></tr></thead><tbody id="tb"></tbody></table>
+  <ul class="insight" id="ins"></ul>
+</section>
+
+<style>
+.mode{font-size:12.5px;font-weight:600;color:var(--blue);margin-top:4px}
+.mode.d{color:var(--sub)}
+.adj{border:0;background:var(--chip);border-radius:10px;padding:0 12px;min-height:36px;font-size:13px;font-weight:600;margin-top:8px}
+.sh{position:fixed;inset:0;z-index:20;display:none;background:#0008;align-items:flex-end;justify-content:center}
+.sh.on{display:flex}
+.pn{background:var(--card);width:100%;max-width:480px;max-height:88vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.pn h3{font-size:20px;margin:0}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--chip);border-radius:12px;padding:4px;margin:16px 0}
+.seg button{border:0;background:none;border-radius:9px;min-height:40px;font-weight:600;font-size:15px;color:var(--sub)}
+.seg button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.opt input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--blue);flex:none}
+.opt b{font-size:15px}.opt p{margin:2px 0 0;font-size:13px;color:var(--sub)}
+.opt.x{opacity:.55}
+.opt .lock{font-size:12px;font-weight:600;color:var(--sub);background:var(--chip);border-radius:6px;padding:2px 6px;flex:none}
+.hd2{font-size:13px;font-weight:700;color:var(--sub);margin:18px 0 2px}
+.crit{margin:6px 0 0;padding-left:20px;font-size:14.5px}.crit li{padding:4px 0}
+.wait{background:var(--chip);border-radius:14px;padding:14px;font-size:13.5px;color:var(--sub);margin-top:14px}
+.wait b{color:var(--ink);display:block;margin-bottom:4px}
+.sbtn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px;margin-top:18px}
+.sbtn button{border:0;border-radius:14px;min-height:52px;font-size:16px;font-weight:700}
+.sbtn .p{background:var(--blue);color:#fff}.sbtn .s{background:var(--chip)}
+.err{color:var(--red);font-size:13px;min-height:18px;margin-top:8px}
+</style>
+<div class="sh" id="sh" role="dialog" aria-modal="true" aria-labelledby="shT">
+  <div class="pn">
+    <h3 id="shT"></h3>
+    <p class="sub" id="shS" style="margin:4px 0 0"></p>
+    <div class="seg" role="tablist" id="seg">
+      <button role="tab" data-t="asset" aria-selected="true">자산군</button>
+      <button role="tab" data-t="ind" aria-selected="false">업종</button>
+      <button role="tab" data-t="stk" aria-selected="false">종목</button>
+    </div>
+    <div id="shB"></div>
+    <p class="err" id="shE"></p>
+    <div class="sbtn"><button class="s" id="shR">기본 규칙</button><button class="p" id="shOk">적용하기</button></div>
+  </div>
+</div>
+
+<style>
+.foot{font-size:12.5px;color:var(--sub);padding:18px 6px 0;line-height:1.6}
+.foot a{color:var(--sub)}
+.cta{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 70%,transparent)}
+.cta button{display:block;width:100%;max-width:448px;margin:0 auto;border:0;border-radius:16px;background:var(--blue);color:#fff;font-size:17px;font-weight:700;min-height:56px}
+.cta button:disabled{opacity:.4}
+</style>
+<footer class="foot">
+  데이터: Aswath Damodaran(NYU) 미국 자산 연간 총수익률 1928–2025 — S&amp;P 500(배당 포함), 소형주, 3개월 국채(현금), 10년 국채, 부동산, 금. 달러 기준 명목 수익률이며 세금·수수료·환율·물가는 반영하지 않았어요. 투자자 규칙은 각자의 공개된 원칙을 연 1회 리밸런싱 규칙으로 단순하게 옮긴 해석이고, 실제 운용 성과와는 달라요. 투자 권유가 아니에요. <a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html">원본 데이터</a>
+</footer>
+</div>
+<div class="cta"><button id="go">대결 시작하기</button></div>
+
+<script>
+{
+const RAW=`1928,43.81,62.15,3.08,0.84,1.49,0.10
+1929,-8.30,-46.08,3.16,4.20,-2.06,-0.15
+1930,-25.12,-48.35,4.55,4.54,-4.30,0.10
+1931,-43.84,-43.62,2.31,-2.56,-8.15,-17.38
+1932,-8.64,28.65,1.07,8.79,-10.47,21.28
+1933,49.98,146.60,0.96,1.86,-3.81,27.26
+1934,-1.19,23.07,0.28,7.96,2.91,31.75
+1935,46.74,54.90,0.17,4.47,9.77,0.43
+1936,31.94,96.41,0.17,5.02,3.22,0.09
+1937,-35.34,-53.94,0.28,1.38,2.56,-0.23
+1938,29.28,5.16,0.07,4.21,-0.87,0.17
+1939,-1.10,-4.86,0.05,4.41,-1.30,-1.23
+1940,-10.67,-32.88,0.04,5.40,3.31,-1.66
+1941,-12.77,-6.75,0.13,-2.02,-8.38,0.00
+1942,19.17,63.01,0.34,2.29,3.33,0.00
+1943,25.06,143.02,0.38,2.49,11.45,0.00
+1944,19.03,71.15,0.38,2.58,16.58,0.00
+1945,35.82,94.41,0.38,3.80,11.78,2.54
+1946,-8.43,-13.73,0.38,3.13,24.10,0.00
+1947,5.20,-1.74,0.60,0.92,21.26,0.00
+1948,5.70,-0.01,1.05,1.95,2.06,0.00
+1949,18.30,27.60,1.12,4.66,0.09,-8.70
+1950,30.81,52.81,1.20,0.43,3.64,9.56
+1951,23.68,3.87,1.52,-0.30,6.05,0.00
+1952,18.15,1.02,1.72,2.27,4.41,-0.35
+1953,-1.21,-5.97,1.89,4.14,11.52,0.69
+1954,52.56,64.97,0.94,3.29,0.92,0.57
+1955,32.60,26.72,1.72,-1.34,0.00,-0.03
+1956,7.44,-0.89,2.62,-2.26,0.91,-0.11
+1957,-10.46,-15.19,3.22,6.80,2.72,-0.11
+1958,43.72,68.80,1.77,-2.10,0.66,0.43
+1959,12.06,12.70,3.39,-2.65,0.11,0.00
+1960,0.34,-3.57,2.87,11.64,0.77,0.48
+1961,26.64,29.45,2.35,2.06,0.98,-0.06
+1962,-8.81,-9.78,2.77,5.69,0.32,-0.06
+1963,22.61,19.65,3.16,1.68,2.14,-0.40
+1964,16.42,23.25,3.55,3.73,1.26,0.03
+1965,12.40,45.24,3.95,0.72,1.66,0.06
+1966,-9.97,-9.47,4.86,2.91,1.22,0.03
+1967,23.80,115.87,4.29,-1.58,2.32,-0.51
+1968,10.81,60.69,5.34,3.27,4.13,12.47
+1969,-8.24,-32.95,6.67,-5.01,6.99,5.01
+1970,3.56,-18.78,6.39,16.75,8.22,-9.45
+1971,14.22,15.96,4.33,9.79,4.24,16.69
+1972,18.76,0.16,4.06,2.82,2.98,48.78
+1973,-14.31,-38.80,7.04,3.66,3.42,72.96
+1974,-25.90,-26.90,7.85,1.99,10.07,66.15
+1975,37.00,59.68,5.79,3.61,6.77,-24.80
+1976,23.83,48.62,4.98,15.98,8.18,-4.10
+1977,-6.98,30.29,5.26,1.29,14.65,22.64
+1978,6.51,28.89,7.18,-0.78,15.72,37.01
+1979,18.52,41.69,10.05,0.67,13.74,126.55
+1980,31.74,41.92,11.39,-2.99,7.40,15.19
+1981,-4.70,-4.29,14.04,8.20,5.10,-32.60
+1982,20.42,26.85,11.09,32.81,0.56,15.62
+1983,22.34,34.86,8.95,3.20,4.75,-16.80
+1984,6.15,-14.50,9.92,13.73,4.68,-19.38
+1985,31.24,24.51,7.72,25.71,7.47,6.00
+1986,18.49,2.09,6.15,24.28,9.61,18.96
+1987,5.81,-14.00,5.96,-4.96,7.85,24.53
+1988,16.54,17.15,6.89,8.22,7.22,-15.26
+1989,31.48,6.96,8.39,17.69,4.39,-2.84
+1990,-3.06,-27.77,7.75,6.24,-0.69,-3.11
+1991,30.23,46.07,5.54,15.00,-0.17,-8.56
+1992,7.49,25.34,3.51,9.36,0.82,-5.73
+1993,9.97,25.56,3.07,14.21,2.16,17.68
+1994,1.33,-4.76,4.37,-8.04,2.52,-2.17
+1995,37.20,32.12,5.66,23.48,1.79,0.98
+1996,22.68,14.79,5.15,1.43,2.43,-4.59
+1997,33.10,22.06,5.20,9.94,4.02,-21.41
+1998,28.34,-13.47,4.91,14.92,6.44,-0.83
+1999,20.89,37.71,4.78,-8.25,7.68,0.85
+2000,-9.03,-9.13,6.00,16.66,9.29,-5.44
+2001,-11.85,32.14,3.48,5.57,6.68,0.75
+2002,-21.97,-3.61,1.64,15.12,9.56,25.57
+2003,28.36,91.23,1.03,0.38,9.81,19.89
+2004,10.74,17.30,1.40,4.49,13.64,4.65
+2005,4.83,3.78,3.22,2.87,13.51,17.77
+2006,15.61,18.40,4.85,1.96,1.73,23.20
+2007,5.48,-9.11,4.48,10.21,-5.40,31.92
+2008,-36.55,-44.68,1.40,20.10,-12.00,4.32
+2009,25.94,46.94,0.15,-11.12,-3.85,25.04
+2010,14.82,27.73,0.14,8.46,-4.12,29.24
+2011,2.10,-14.04,0.05,16.04,-3.89,12.02
+2012,15.89,18.96,0.09,2.97,6.44,5.68
+2013,32.15,50.30,0.06,-9.10,10.72,-27.61
+2014,13.52,1.53,0.03,10.75,4.50,0.12
+2015,1.38,-9.12,0.05,1.28,5.19,-12.11
+2016,11.77,17.02,0.32,0.69,5.31,8.10
+2017,21.61,15.13,0.95,2.80,6.21,12.66
+2018,-4.23,-16.21,1.97,-0.02,4.52,-0.93
+2019,31.21,11.92,2.11,9.64,3.69,19.08
+2020,18.02,34.16,0.36,11.33,10.43,24.17
+2021,28.47,22.41,0.04,-4.42,18.86,-3.75
+2022,-18.04,-22.90,2.09,-17.83,5.65,0.55
+2023,26.06,5.19,5.28,3.88,5.68,13.26
+2024,24.88,8.70,5.18,-1.64,3.96,25.96
+2025,17.78,16.53,4.21,7.80,1.58,66.22`;
+const D={};
+for(const l of RAW.split('\n')){const a=l.split(',').map(Number);D[a[0]]={sp:a[1]/100,sm:a[2]/100,bill:a[3]/100,bond:a[4]/100,re:a[5]/100,gold:a[6]/100}}
+const Y0=1929,Y1=2025;
+const ASSET={sp:'대형주',sm:'소형주',bill:'현금',bond:'국채',re:'부동산',gold:'금'};
+const ASSET_FULL={sp:'미국 대형주 (S&P 500)',sm:'미국 소형주',bill:'현금 (3개월 국채)',bond:'미국 10년 국채',re:'미국 부동산',gold:'금'};
+const prev=(y,k,n=1)=>D[y-n]?D[y-n][k]:null;
+const eq=(ks,t)=>{const o={};ks.forEach(k=>o[k]=(o[k]||0)+t/ks.length);return o};
+const mix=(...ps)=>{const o={};ps.forEach(p=>{for(const k in p)o[k]=(o[k]||0)+p[k]});return o};
+const RISKY=['sp','sm','re','gold'],SAFE=['bill','bond'],STK=['sp','sm'];
+const pick=(sel,g)=>sel.filter(k=>g.includes(k));
+// 직전 최대 10년 변동성 (금처럼 고정가격 시기는 최소 5%로 바닥 처리)
+const vol=(y,k)=>{const r=[];for(let i=1;i<=10&&D[y-i];i++)r.push(D[y-i][k]);if(r.length<3)return .15;const m=r.reduce((a,b)=>a+b)/r.length;return Math.max(.05,Math.sqrt(r.reduce((a,b)=>a+(b-m)**2,0)/(r.length-1)))};
+
+// 새 투자자는 이 배열에 하나 추가하면 끝.
+// w(y): 기본 규칙 / c(y,sel): 세부 조정에서 고른 자산(sel)으로 같은 원칙 적용. 둘 다 y년 '직전'까지의 데이터만 사용.
+// pool: 이 투자자 기준으로 걸러진 후보와 이유 / out: 제외된 자산과 이유 / fix: 항상 포함(대피처)
+const STRATS=[
+ {id:'buffett',name:'워런 버핏',ini:'버',tag:'가치투자',color:'#3182f6',
+  rule:'평소엔 인덱스 90%·현금 10%, 시장이 폭락한 다음 해엔 현금까지 전부 주식으로',
+  detail:'"남들이 두려워할 때 욕심을 내라"는 원칙과, 가족에게 남긴 "S&P 500 인덱스 90%, 단기국채 10%" 지침을 합쳤어요. 직전 해 주식이 15% 넘게 빠지면 다음 해는 주식 100%로 공격해요.',
+  pool:[['sp','이익을 꾸준히 내는 큰 기업들의 묶음'],['sm','작아도 좋은 사업이면 투자 대상'],['bill','기회가 올 때까지 기다리는 현금'],['bond','대기 자금을 맡겨두는 곳']],
+  out:[['gold','스스로 이익을 만들어내지 않는 자산이라 기피'],['re','상장 기업 지분 중심으로 투자']],
+  def:['sp','bill'],
+  w:y=>prev(y,'sp')<-0.15?{sp:1}:{sp:.9,bill:.1},
+  c:(y,s)=>{const a=pick(s,RISKY),d=pick(s,SAFE);if(!a.length)return eq(d,1);if(!d.length||prev(y,'sp')<-0.15)return eq(a,1);return mix(eq(a,.9),eq(d,.1))},
+  crit:{ind:['10년 평균 ROE 15% 이상','부채비율(부채/자본) 0.5 이하','영업이익률이 높고 안정적 (경제적 해자)','PER이 시장 평균 수준 이하'],
+        stk:['10년 평균 ROE 15% 이상','부채/자본 0.5 이하','최근 10년 중 이익 감소가 2번 이하','영업이익률 업종 상위 30%','PER 25 이하 (좋은 기업을 적당한 가격에)']}},
+ {id:'graham',name:'벤저민 그레이엄',ini:'그',tag:'가치투자',color:'#00a6a6',
+  rule:'주식·채권 50:50이 기본, 시장이 비싸면 주식 25%, 싸면 75%',
+  detail:'『현명한 투자자』의 방어적 투자자 원칙이에요. 주식 비중을 25~75% 사이에서 조절해요. 여기선 "비싸다"를 직전 3년 주가 상승 50% 초과, "싸다"를 직전 3년 손실로 판단해요.',
+  pool:[['sp','크고 재무가 튼튼한 기업 주식'],['sm','자산가치보다 싸게 거래되는 작은 기업'],['bond','방어적 투자자의 절반을 맡는 우량 채권'],['bill','채권 대신 쓸 수 있는 안전 자산']],
+  out:[['gold','이익·자산가치로 값을 매길 수 없는 자산'],['re','주식과 우량 채권만 다룸']],
+  def:['sp','bond'],
+  w:y=>{const s=gStock(y);return{sp:s,bond:1-s}},
+  c:(y,s)=>{const st=pick(s,STK),b=pick(s,['bond','bill']);if(!st.length)return eq(b,1);if(!b.length)return eq(st,1);const k=gStock(y);return mix(eq(st,k),eq(b,1-k))},
+  crit:{ind:['업종 평균 PER 15 이하','업종 평균 PBR 1.5 이하','부채비율 낮은 업종'],
+        stk:['PER 15 이하','PER × PBR 22.5 이하','유동비율 2 이상','최근 10년 연속 흑자','배당을 끊지 않고 지급','매출 규모가 큰 기업']}},
+ {id:'lynch',name:'피터 린치',ini:'린',tag:'성장주',color:'#f59f00',
+  rule:'시장 타이밍은 하지 않고 항상 주식 100%, 그중 절반은 작은 성장주',
+  detail:'"시장 예측에 쓰는 시간은 낭비"라는 원칙대로 늘 주식에 몸담아요. 덜 알려진 작은 회사에서 대박주(텐배거)를 찾던 스타일을 소형주 50% + 대형주 50%로 옮겼어요.',
+  pool:[['sp','이해하기 쉬운 우량 성장 기업'],['sm','텐배거가 나오는 덜 알려진 작은 회사']],
+  out:[['bond','장기적으로 주식보다 수익이 낮다고 봄'],['bill','시장 타이밍용 현금을 쌓아두지 않음'],['gold','기업이 아니라 분석 대상이 아님'],['re','주식 투자 원칙 밖의 자산']],
+  def:['sp','sm'],
+  w:()=>({sp:.5,sm:.5}),
+  c:(y,s)=>eq(s,1),
+  crit:{ind:['이익 성장률이 높은 업종','업종 평균 PEG 1 이하'],
+        stk:['PEG(PER ÷ 이익성장률) 1 이하','EPS 연 성장률 15~30%','부채/자본 0.35 이하','재고 증가율이 매출 증가율보다 낮음']}},
+ {id:'dalio',name:'레이 달리오',ini:'달',tag:'자산배분',color:'#7b61ff',
+  rule:'올웨더: 주식 30%, 국채 55%, 금 7.5%, 실물자산 7.5%',
+  detail:'어떤 경제 환경에서도 버티도록 위험을 고르게 나눈 올웨더 포트폴리오예요. 원래 원자재 7.5% 자리는 데이터가 있는 부동산으로 대신했어요. 1971년 이전 금은 가격이 고정돼 거의 움직이지 않았어요. 세부 조정에서는 고른 자산마다 위험(직전 10년 변동성)이 같아지도록 비중을 자동 계산해요.',
+  pool:[['sp','성장기에 강한 자산'],['sm','성장기에 더 크게 움직이는 자산'],['bond','경기 침체·디플레이션 방어'],['gold','인플레이션·화폐가치 하락 방어'],['re','인플레이션에 강한 실물자산'],['bill','변동성이 거의 없는 완충 자산']],
+  out:[],
+  def:['sp','bond','gold','re'],
+  w:()=>({sp:.3,bond:.55,gold:.075,re:.075}),
+  c:(y,s)=>{const iv=s.map(k=>1/vol(y,k)),t=iv.reduce((a,b)=>a+b,0),o={};s.forEach((k,i)=>o[k]=iv[i]/t);return o},
+  crit:{ind:['경기민감·방어·실물 업종에 고르게 분산','업종별 위험(변동성)이 같아지도록 비중 조절'],
+        stk:['개별 종목 선택보다 자산 분산이 핵심이라 종목 단위는 해당 없음 — 자산군·업종 탭을 쓰세요']}},
+ {id:'livermore',name:'제시 리버모어',ini:'리',tag:'추세추종',color:'#f04452',
+  rule:'시장이 오르는 중이면 주식 100%, 꺾였으면 전부 현금',
+  detail:'"시장의 큰 흐름에 올라타고, 틀리면 빨리 빠져나와라"는 추세 매매 원칙이에요. 직전 해 주식이 올랐으면 주식, 떨어졌으면 현금으로 대피해요. 세부 조정에서는 고른 자산 중 직전 해 오른 것만 나눠 사요.',
+  pool:[['sp','흐름이 뚜렷한 대표 주식시장'],['sm','추세가 더 강하게 나타나는 시장'],['gold','원자재처럼 큰 추세가 생기는 자산']],
+  out:[['bond','주로 주식·원자재의 가격 흐름을 매매'],['re','빠르게 사고팔 수 없는 자산']],
+  fix:'bill',def:['sp'],
+  w:y=>prev(y,'sp')>0?{sp:1}:{bill:1},
+  c:(y,s)=>{const up=s.filter(k=>prev(y,k)>0);return up.length?eq(up,1):{bill:1}},
+  crit:{ind:['업종 지수가 200일 이동평균 위','최근 6개월 수익률 상위 업종'],
+        stk:['주가가 52주 신고가의 5% 이내','주가가 200일 이동평균 위','업종 안에서 수익률 1~2위 주도주','손실 10%에서 손절 (매도 규칙)']}},
+ {id:'oneil',name:'윌리엄 오닐',ini:'오',tag:'추세추종',color:'#e8590c',
+  rule:'시장이 상승장일 때만, 가장 강했던 쪽(대형주·소형주)에 100%',
+  detail:'CAN SLIM의 "M(시장 방향)"과 "L(주도주)" 원칙이에요. 직전 해 시장이 하락이면 현금, 상승이면 고른 자산 중 가장 많이 오른 쪽을 몰아서 사요.',
+  pool:[['sp','주도주가 모인 대형 시장'],['sm','고성장 주도주가 많이 나오는 시장']],
+  out:[['bond','CAN SLIM은 주식 전용 방법'],['gold','실적(EPS)이 없는 자산'],['re','실적 성장으로 고를 수 없는 자산']],
+  fix:'bill',def:['sp','sm'],
+  w:y=>prev(y,'sp')<=0?{bill:1}:(prev(y,'sm')>prev(y,'sp')?{sm:1}:{sp:1}),
+  c:(y,s)=>{if(prev(y,'sp')<=0)return{bill:1};const b=[...s].sort((a,c)=>prev(y,c)-prev(y,a))[0];return{[b]:1}},
+  crit:{ind:['상대강도 상위 업종 (최근 6~12개월)','업종 내 신고가 종목이 많은 업종'],
+        stk:['최근 분기 EPS 25% 이상 증가','최근 3년 연간 EPS 25% 이상 증가','52주 신고가의 15% 이내','상대강도 상위 20%','기관 보유 증가 (데이터 확보 여부 확인 필요)','손실 7~8%에서 손절 (매도 규칙)']}},
+ {id:'index',name:'S&P 500 그냥 보유',ini:'S',tag:'기준선',color:'#8b95a1',base:1,
+  rule:'아무것도 안 하고 미국 대표지수를 계속 들고 있기',detail:'대가들이 정말 시장을 이겼는지 비교하는 기준이에요.',w:()=>({sp:1})},
+ {id:'cash',name:'예금만 하기',ini:'예',tag:'기준선',color:'#b0b8c1',base:1,
+  rule:'단기 국채(예금 같은 현금)만 굴리기',detail:'위험 없이 이자만 받았을 때예요.',w:()=>({bill:1})}
+];
+function gStock(y){const a=prev(y,'sp',1),b=prev(y,'sp',2),c=prev(y,'sp',3);if(c===null)return .5;const m=(1+a)*(1+b)*(1+c)-1;return m>.5?.25:m<0?.75:.5}
+const on={};STRATS.forEach(s=>on[s.id]=s.id!=='cash');
+const tune={}; // id -> 고른 자산 배열 (없으면 기본 규칙)
+
+const EV={1929:'검은 목요일, 대공황 시작',1931:'대공황 최악의 해',1933:'뉴딜 정책, 반등 시작',1937:'경기 재침체',1941:'진주만 공습, 미국 참전',1945:'2차 세계대전 종전',1954:'전후 대호황',1958:'아이젠하워 호황',1966:'인플레이션의 시작',1971:'닉슨 쇼크, 금 태환 정지',1973:'1차 오일쇼크',1974:'스태그플레이션, 주가 폭락',1979:'2차 오일쇼크, 금값 폭등',1981:'볼커의 초고금리',1982:'금리 인하, 대세 상승장 출발',1987:'블랙먼데이 하루 -22%',1990:'걸프전, 경기침체',1995:'인터넷 붐',1997:'아시아 외환위기',1999:'닷컴 버블 정점',2000:'닷컴 버블 붕괴',2001:'9·11 테러',2002:'엔론 회계부정, 약세장 3년째',2003:'이라크전, 반등',2008:'글로벌 금융위기',2009:'양적완화, 바닥 탈출',2011:'미국 신용등급 강등',2013:'금값 급락',2018:'미중 무역분쟁',2020:'코로나19 팬데믹',2021:'유동성 랠리',2022:'급격한 금리 인상',2023:'AI 랠리',2025:'금값 급등'};
+const SCEN=[{n:'대공황',a:1929,b:1949},{n:'오일쇼크',a:1970,b:1989},{n:'닷컴·금융위기',a:2000,b:2012},{n:'최근 10년',a:2016,b:2025},{n:'전체 97년',a:1929,b:2025}];
+const AMT=[{n:'100만원',v:1e6},{n:'1,000만원',v:1e7},{n:'1억원',v:1e8}];
+let ys=2000,ye=2012,amt=1e7;
+
+const $=id=>document.getElementById(id);
+const fmt=v=>{if(v>=1e12)return(v/1e12).toFixed(v>=1e13?0:1)+'조원';if(v>=1e8)return(v/1e8).toFixed(v>=1e10?0:1)+'억원';return Math.round(v/1e4).toLocaleString('ko-KR')+'만원'};
+const pct=(r,d=1)=>(r>0?'+':'')+(r*100).toFixed(d)+'%';
+const hold=w=>Object.entries(w).sort((a,b)=>b[1]-a[1]).map(([k,v])=>ASSET[k]+(v<1?' '+Math.round(v*1000)/10+'%':' 100%')).join(' · ');
+
+// 설정 UI
+const yOpts=(sel,from,to,cur)=>{sel.innerHTML='';for(let y=from;y<=to;y++){const o=document.createElement('option');o.value=y;o.textContent=y+'년';if(y===cur)o.selected=true;sel.appendChild(o)}};
+const drawYears=()=>{yOpts($('ys'),Y0,Y1,ys);yOpts($('ye'),Y0,Y1,ye)};
+const drawScen=()=>{$('scen').innerHTML=SCEN.map((s,i)=>`<button class="chip" data-i="${i}" aria-pressed="${s.a===ys&&s.b===ye}">${s.n}<small>${s.a}–${s.b}</small></button>`).join('')};
+const drawAmt=()=>{$('amts').innerHTML=AMT.map((a,i)=>`<button class="chip" data-i="${i}" aria-pressed="${a.v===amt}">${a.n}</button>`).join('')};
+const modeTxt=s=>s.base?'':tune[s.id]?`<div class="mode">세부 조정 · ${tune[s.id].map(k=>ASSET[k]).join(', ')}${s.fix?' + 현금 대피':''}</div>`:'<div class="mode d">기본 규칙으로 투자</div>';
+const invRow=s=>`<div class="inv"><div class="av" style="background:${s.color}">${s.ini}</div><div><b>${s.name}</b><span class="tag">${s.tag}</span><p>${s.rule}</p>${modeTxt(s)}${s.base?'':`<button class="adj" data-adj="${s.id}">세부 조정</button>`}<details class="more"><summary>규칙 자세히</summary><div>${s.detail}</div></details></div><button class="tg" data-id="${s.id}" aria-pressed="${on[s.id]}" aria-label="${s.name} 출전"></button></div>`;
+const drawInv=()=>{$('invs').innerHTML=STRATS.filter(s=>!s.base).map(invRow).join('')+'<p class="grp">비교 기준선</p>'+STRATS.filter(s=>s.base).map(invRow).join('');$('go').disabled=!STRATS.some(s=>on[s.id])};
+$('scen').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const s=SCEN[b.dataset.i];ys=s.a;ye=s.b;drawScen();drawYears()});
+$('amts').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;amt=AMT[b.dataset.i].v;drawAmt()});
+$('ys').addEventListener('change',e=>{ys=+e.target.value;if(ye<ys){ye=ys;drawYears()}drawScen()});
+$('ye').addEventListener('change',e=>{ye=+e.target.value;if(ye<ys){ys=ye;drawYears()}drawScen()});
+$('invs').addEventListener('click',e=>{const j=e.target.closest('.adj');if(j){openSheet(j.dataset.adj);return}const b=e.target.closest('.tg');if(!b)return;on[b.dataset.id]=!on[b.dataset.id];drawInv()});
+drawYears();drawScen();drawAmt();drawInv();
+// 세부 조정 시트
+let cur=null,tab='asset',draft=[];
+const optRow=(k,why,chk,dis,lock)=>`<label class="opt${dis?' x':''}"><input type="checkbox" value="${k}" ${chk?'checked':''} ${dis?'disabled':''}><span style="flex:1"><b>${ASSET_FULL[k]}</b><p>${why}</p></span>${lock?`<span class="lock">${lock}</span>`:''}</label>`;
+const body=()=>{const s=cur;
+  if(tab==='asset'){$('shB').innerHTML=`<p class="hd2">${s.name}의 기준을 통과한 자산</p>`+s.pool.map(([k,w])=>optRow(k,w,draft.includes(k))).join('')+(s.fix?`<p class="hd2">항상 포함</p>`+optRow(s.fix,'추세가 꺾이면 피신하는 대피처',1,1,'고정'):'')+(s.out.length?`<p class="hd2">이 투자자 기준에서 제외</p>`+s.out.map(([k,w])=>optRow(k,w,0,1)).join(''):'')+`<p class="note">후보와 제외 이유는 각 투자자의 공개된 원칙을 자산군에 옮긴 해석이에요.</p>`;return}
+  const c=s.crit[tab];$('shB').innerHTML=`<p class="hd2">${s.name}의 ${tab==='ind'?'업종':'종목'} 선별 기준 (미국)</p><ol class="crit">${c.map(x=>`<li>${x}</li>`).join('')}</ol><div class="wait"><b>데이터 연결 후 열려요</b>이 기준을 통과한 미국 ${tab==='ind'?'업종':'종목'} 목록이 여기 나오고, 원하는 것만 골라 대결에 넣을 수 있어요. 재무 데이터는 SEC EDGAR(2009년~), 주가는 무료 주가 API로 연결할 예정이에요.</div>`};
+const setTab=t=>{tab=t;[...$('seg').children].forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$('shOk').disabled=t!=='asset';$('shOk').style.opacity=t==='asset'?1:.4;$('shE').textContent='';body()};
+function openSheet(id){cur=STRATS.find(s=>s.id===id);draft=[...(tune[id]||cur.def)];$('shT').textContent=cur.name+' 세부 조정';$('shS').textContent='기본은 대표 규칙을 따라요. 후보 중에서 직접 고르면 같은 원칙으로 고른 자산만 굴려요.';$('sh').classList.add('on');setTab('asset')}
+const close=()=>$('sh').classList.remove('on');
+$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t)});
+$('shB').addEventListener('change',e=>{const k=e.target.value;draft=e.target.checked?[...draft,k]:draft.filter(x=>x!==k);$('shE').textContent=''});
+$('shR').addEventListener('click',()=>{delete tune[cur.id];close();drawInv()});
+$('shOk').addEventListener('click',()=>{if(!draft.length){$('shE').textContent='자산을 하나 이상 골라주세요.';return}const order=cur.pool.map(p=>p[0]);tune[cur.id]=order.filter(k=>draft.includes(k));close();drawInv()});
+$('sh').addEventListener('click',e=>{if(e.target.id==='sh')close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+
+
+// 시뮬레이션
+const simulate=()=>STRATS.filter(s=>on[s.id]).map(s=>{let v=amt,pk=amt,mdd=0,worst={r:1,y:0};const pts=[{y:ys-1,v,r:0,w:null}];
+  for(let y=ys;y<=ye;y++){const w=tune[s.id]&&s.c?s.c(y,tune[s.id]):s.w(y);let r=0;for(const k in w)r+=w[k]*D[y][k];v*=1+r;pk=Math.max(pk,v);mdd=Math.min(mdd,v/pk-1);if(r<worst.r)worst={r,y};pts.push({y,v,r,w})}
+  const n=ye-ys+1;return{s,pts,v,cagr:Math.pow(v/amt,1/n)-1,mdd,worst}});
+
+let R=[],idx=0,timer=null,speed=1,playing=false;
+const ROWH=62;
+const frame=()=>{const n=R[0].pts.length-1,y=R[0].pts[idx].y;
+  $('yNow').textContent=idx===0?ys+'년 시작':y+'년';
+  $('yProg').textContent=idx===0?'원금 '+fmt(amt):idx+' / '+n+'년';
+  $('ev').innerHTML=idx>0&&EV[y]?`<span>${EV[y]}</span>`:'';
+  const sorted=[...R].sort((a,b)=>b.pts[idx].v-a.pts[idx].v),mx=sorted[0].pts[idx].v;
+  const bd=$('board');bd.style.height=R.length*ROWH+'px';
+  R.forEach(o=>{let el=document.getElementById('ln-'+o.s.id);const p=o.pts[idx],rk=sorted.indexOf(o);
+    if(!el){el=document.createElement('div');el.className='ln';el.id='ln-'+o.s.id;el.innerHTML=`<div class="hd"><span class="rk"></span><span class="dot" style="background:${o.s.color}"></span><span class="nm">${o.s.name}</span><span class="hold"></span><span class="val"></span><span class="chg"></span></div><div class="trk"><div class="bar" style="background:${o.s.color}"></div></div>`;bd.appendChild(el)}
+    el.style.transform=`translateY(${rk*ROWH}px)`;
+    el.querySelector('.rk').textContent=rk+1;
+    el.querySelector('.hold').textContent=p.w?hold(p.w):'';
+    el.querySelector('.val').textContent=fmt(p.v);
+    const c=el.querySelector('.chg');c.textContent=idx?pct(p.r):'';c.className='chg '+(p.r>0?'pos':p.r<0?'neg':'');
+    el.querySelector('.bar').style.width=Math.max(1.5,p.v/mx*100)+'%'});
+  drawChart()};
+
+const chart=$('chart');
+const drawChart=()=>{if(!R.length)return;const W=chart.clientWidth,H=chart.clientHeight,L=48,Rp=8,T=8,B=22,n=R[0].pts.length-1;
+  let lo=Infinity,hi=0;R.forEach(o=>o.pts.forEach(p=>{lo=Math.min(lo,p.v);hi=Math.max(hi,p.v)}));
+  const lg=hi/lo>20;$('scaleNote').textContent=lg?'금액 차이가 커서 세로축을 로그 눈금(같은 간격 = 같은 배수)으로 그렸어요.':'';
+  const f=v=>lg?Math.log(v):v,a=f(lo*(lg?1:.9)),b=f(hi);
+  const X=i=>L+(W-L-Rp)*(n?i/n:0),Yv=v=>T+(H-T-B)*(1-(f(v)-a)/((b-a)||1));
+  let g='';const tk=lg?(()=>{const t=[];for(let e=Math.floor(Math.log10(lo));e<=Math.ceil(Math.log10(hi));e++)[1,3].forEach(m=>{const v=m*10**e;if(v>=lo&&v<=hi)t.push(v)});return t.length>5?t.filter((_,i)=>i%2===0):t})():[0,.25,.5,.75,1].map(t=>lo*.9+(hi-lo*.9)*t);
+  tk.forEach(v=>{const yy=Yv(v);g+=`<line x1="${L}" x2="${W-Rp}" y1="${yy}" y2="${yy}" stroke="currentColor" opacity=".1"/><text x="${L-6}" y="${yy+4}" font-size="11" text-anchor="end" fill="currentColor" opacity=".55">${fmt(v).replace('원','')}</text>`});
+  const step=Math.max(1,Math.ceil(n/(W<420?4:7)));for(let i=0;i<=n;i+=step)g+=`<text x="${X(i)}" y="${H-4}" font-size="11" text-anchor="middle" fill="currentColor" opacity=".55">${R[0].pts[i].y+(i?0:1)}</text>`;
+  R.forEach(o=>{const pp=o.pts.slice(0,idx+1).map((p,i)=>X(i).toFixed(1)+','+Yv(p.v).toFixed(1)).join(' ');g+=`<polyline points="${pp}" fill="none" stroke="${o.s.color}" stroke-width="${o.s.base?1.6:2.4}" ${o.s.base?'stroke-dasharray="4 3"':''} stroke-linejoin="round"/>`;const p=o.pts[idx];g+=`<circle cx="${X(idx)}" cy="${Yv(p.v)}" r="3.5" fill="${o.s.color}"/>`});
+  chart.innerHTML=g};
+const ro=new ResizeObserver(drawChart);ro.observe(chart);
+
+const results=()=>{const s=[...R].sort((a,b)=>b.v-a.v),w=s[0],idxR=R.find(o=>o.s.id==='index');
+  $('verdict').textContent=`${ys}~${ye}년, 1등은 ${w.s.name}. ${fmt(amt)}이 ${fmt(w.v)}이 됐어요.`;
+  $('tb').innerHTML=s.map(o=>`<tr><td><span class="dot" style="background:${o.s.color}"></span>${o.s.name}${tune[o.s.id]?' (조정)':''}</td><td>${fmt(o.v)}</td><td class="${o.cagr>=0?'pos':'neg'}">${pct(o.cagr)}</td><td class="neg">${pct(o.mdd)}</td><td>${o.worst.y?o.worst.y+'년 '+pct(o.worst.r):'-'}</td></tr>`).join('');
+  const safe=[...R].filter(o=>o.s.id!=='cash').sort((a,b)=>b.mdd-a.mdd)[0],ins=[];
+  if(safe)ins.push(`가장 덜 흔들린 건 ${safe.s.name}: 고점 대비 최대 ${pct(safe.mdd)}까지만 빠졌어요.`);
+  if(idxR){const beat=R.filter(o=>!o.s.base&&o.v>idxR.v).map(o=>o.s.name);ins.push(beat.length?`지수를 그냥 들고 있는 것보다 나았던 대가: ${beat.join(', ')}.`:'이 기간엔 어떤 대가도 S&P 500 그냥 보유를 이기지 못했어요.')}
+  const crash=R[0].pts.slice(1).reduce((m,p)=>D[p.y].sp<D[m].sp?p.y:m,ys);
+  ins.push(`주식이 가장 크게 빠진 ${crash}년(${pct(D[crash].sp)}) 성적: `+[...R].sort((a,b)=>b.pts.find(p=>p.y===crash).r-a.pts.find(p=>p.y===crash).r).map(o=>`${o.s.name} ${pct(o.pts.find(p=>p.y===crash).r)}`).join(', ')+'.');
+  $('ins').innerHTML=ins.map(t=>`<li>${t}</li>`).join('');$('result').classList.add('on')};
+
+const stop=()=>{clearInterval(timer);timer=null;playing=false;$('bPlay').textContent=idx>=R[0].pts.length-1?'다시 보기':'계속 재생'};
+const tick=()=>{if(idx>=R[0].pts.length-1){stop();results();return}idx++;frame()};
+const play=()=>{if(idx>=R[0].pts.length-1){idx=0;$('result').classList.remove('on')}clearInterval(timer);playing=true;$('bPlay').textContent='일시정지';timer=setInterval(tick,900/speed);frame()};
+$('bPlay').addEventListener('click',()=>playing?stop():play());
+$('bSpeed').addEventListener('click',()=>{speed=speed===1?2:speed===2?4:1;$('bSpeed').textContent='속도 '+speed+'배';if(playing)play()});
+$('bSkip').addEventListener('click',()=>{idx=R[0].pts.length-1;frame();stop();results()});
+$('go').addEventListener('click',()=>{R=simulate();idx=0;$('board').innerHTML='';$('result').classList.remove('on');['race','chartCard'].forEach(i=>$(i).classList.add('on'));$('go').textContent='조건 바꿔서 다시 대결';$('race').scrollIntoView({behavior:'smooth',block:'start'});speed=ye-ys>40?4:1;$('bSpeed').textContent='속도 '+speed+'배';play()});
+}
+</script>
+</body>
+</html>
