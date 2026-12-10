@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>전설의 투자자 대결</title>
-<meta name="claude:search" content="버핏, 그레이엄, 피터 린치, 레이 달리오, 리버모어, 오닐의 투자 규칙을 1928~2025년 실제 미국 자산 연간 수익률에 적용해 대결시키는 투자 시뮬레이션. 시기와 원금을 고르면 연도별로 순위가 바뀌는 레이스와 수익률 그래프, 최종 성적표가 나온다. 투자자마다 세부 조정으로 그 투자자 기준을 통과한 자산 후보를 골라 넣을 수 있다. 토스 미니앱 스타일의 모바일 화면.">
+<meta name="claude:search" content="PER·PBR·ROE·시가총액·모멘텀·공포지수(VIX) 신호로 만든 퀀트 전략과 버핏·그레이엄·린치·달리오·리버모어·오닐의 원칙을 1929~2025년 미국 월별 데이터로 백테스트해 대결시키는 시뮬레이터. 투자 시점, 출전 전략, 연도별 레이스, 자산 그래프와 CAGR·MDD·샤프·승률·손익비·회전율 성적표 네 화면으로 이어진다. 토스 미니앱 스타일의 모바일 화면.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <style>
 /* VOICE: 토스처럼 친근하고 단정한 금융 앱 말투, 숫자가 주인공
@@ -42,7 +42,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-
 <main class="pg on" id="p1">
 <header class="top">
   <h1>전설의 투자자들,<br>같은 시장에서 붙으면 누가 이길까?</h1>
-  <p class="sub">1928~2025년 실제 미국 시장 수익률에 투자 대가들의 원칙을 그대로 적용해 봐요.</p>
+  <p class="sub">1929~2025년 실제 미국 주식 데이터로 PER·PBR·ROE·모멘텀·공포지수 전략을 대결시켜 봐요. 투자 대가들과 내가 만든 퀀트 전략 중 누가 이길까요?</p>
 </header>
 
 <style>
@@ -144,11 +144,12 @@ details.more div{font-size:13.5px;color:var(--sub);margin-top:6px;line-height:1.
 .note{font-size:12px;color:var(--sub);margin-top:6px}
 .lgd{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px;font-weight:600}
 .verdict{font-size:20px;font-weight:700;line-height:1.4;margin:0 0 4px;text-wrap:balance}
-table{width:100%;border-collapse:collapse;font-size:15px;margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:14px}
 th{font-size:12.5px;white-space:nowrap;color:var(--sub);font-weight:600;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
 th:first-child,td:first-child{text-align:left}
 td{padding:12px 4px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
-td:first-child{font-weight:700;white-space:normal}
+td:first-child{font-weight:700;white-space:normal;min-width:110px}
+.tw{overflow-x:auto;margin:0 -4px}.tw table{min-width:520px}
 .insight{margin:14px 0 0;padding:0;list-style:none}
 .insight li{padding:10px 0;border-top:1px solid var(--line);font-size:14.5px}
 .stabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-top:4px}
@@ -167,8 +168,8 @@ td:first-child{font-weight:700;white-space:normal}
 <section class="card">
   <h2>최종 성적표</h2>
   <p class="verdict" id="verdict"></p>
-  <table><thead><tr><th>투자자</th><th>연평균 수익률</th><th>MDD</th></tr></thead><tbody id="tb"></tbody></table>
-  <p class="note">연평균 수익률은 매년 평균 몇 %씩 불어났는지, MDD(최대 낙폭)는 가장 높았던 때보다 가장 많이 떨어졌던 비율이에요. 연말 금액으로 계산해서 한 해 중간의 낙폭은 빠져 있어요.</p>
+  <p class="note">표를 옆으로 밀면 샤프·승률·손익비·회전율이 나와요.</p><div class="tw"><table><thead><tr><th>전략</th><th>CAGR</th><th>MDD</th><th>샤프</th><th>승률</th><th>손익비</th><th>회전율</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <details class="more"><summary>지표 설명</summary><div><b>CAGR</b> 연평균 수익률, 해마다 평균 몇 %씩 불었는지.<br><b>MDD</b> 최대 낙폭, 가장 높았던 때보다 가장 많이 떨어진 비율(월말 기준).<br><b>샤프</b> 예금 이자보다 더 번 수익을 흔들림(변동성)으로 나눈 값, 1 이상이면 위험 대비 성과가 좋은 편.<br><b>승률</b> 수익이 난 달의 비율.<br><b>손익비</b> 수익 난 달의 평균 수익 ÷ 손실 난 달의 평균 손실, 1보다 크면 벌 때 더 크게 벌었다는 뜻.<br><b>회전율</b> 1년에 포트폴리오의 몇 %를 바꿨는지(한쪽 방향). 신호 묶음 사이의 교체만 계산하고, 묶음 안의 종목 교체는 빠져 있어요.</div></details>
   <ul class="insight" id="ins"></ul>
 </section>
 <section class="card" id="stkCard">
@@ -177,7 +178,7 @@ td:first-child{font-weight:700;white-space:normal}
   <div class="stabs" id="stabs"></div>
   <div id="stkBody"></div>
 </section>
-<p class="foot">데이터: Aswath Damodaran(NYU) 미국 자산 연간 총수익률 1928–2025, Kenneth R. French Data Library 12개 업종 포트폴리오, SEC EDGAR 재무 공시. 달러 기준 명목 수익률이며 세금·수수료·환율·물가는 반영하지 않았어요. 투자자 규칙은 공개된 원칙을 연 1회 리밸런싱 규칙으로 옮긴 해석이고, 실제 운용 성과와는 달라요. 교육용 모의투자이며 투자 권유가 아니에요.</p>
+<p class="foot">데이터: Kenneth R. French Data Library 월별 포트폴리오(PER·PBR·수익성·시가총액·모멘텀·투자)와 팩터, FRED·CBOE 공포지수(VIX), Aswath Damodaran(NYU) 국채·금·부동산 연간 수익률, SEC EDGAR 재무 공시. 달러 기준 명목 수익률이며 세금·수수료·슬리피지·환율·물가는 반영하지 않았어요. 대가들의 규칙은 공개된 원칙을 퀀트 신호로 옮긴 해석이고, 실제 운용 성과와는 달라요. 교육용 모의투자이며 투자 권유가 아니에요.</p>
 </main>
 
 </div>
@@ -206,19 +207,26 @@ td:first-child{font-weight:700;white-space:normal}
 .sbtn button{border:0;border-radius:14px;min-height:52px;font-size:16px;font-weight:700}
 .sbtn .p{background:var(--blue);color:#fff}.sbtn .s{background:var(--chip)}
 .err{color:var(--red);font-size:13px;min-height:18px;margin-top:8px}
+.sl{padding:12px 0;border-top:1px solid var(--line)}
+.slh{display:flex;justify-content:space-between;align-items:baseline}.slh b{font-size:15px}.slh output{font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums}
+.sl p{margin:2px 0 6px;font-size:12.5px;color:var(--sub)}
+.sl input[type=range]{width:100%;accent-color:var(--blue);height:28px}
+.optr{display:flex;gap:12px;align-items:center;padding:14px 0 6px;border-top:1px solid var(--line);margin-top:14px}
+.optr b{font-size:15px}.optr p{margin:2px 0 0;font-size:12.5px;color:var(--sub)}
+.pn .chips{margin-top:6px}.pn .chip{min-height:40px;padding:8px 12px}
 </style>
 <div class="sh" id="sh" role="dialog" aria-modal="true" aria-labelledby="shT">
   <div class="pn">
     <h3 id="shT"></h3>
     <p class="sub" id="shS" style="margin:4px 0 0"></p>
     <div class="seg" role="tablist" id="seg">
-      <button role="tab" data-t="asset" aria-selected="true">자산군</button>
-      <button role="tab" data-t="ind" aria-selected="false">업종</button>
-      <button role="tab" data-t="stk" aria-selected="false">종목</button>
+      <button role="tab" data-t="mix" aria-selected="true">전략 구성</button>
+      <button role="tab" data-t="risk" aria-selected="false">위험 관리</button>
+      <button role="tab" data-t="co" aria-selected="false">기업 리스트</button>
     </div>
     <div id="shB"></div>
     <p class="err" id="shE"></p>
-    <div class="sbtn"><button class="s" id="shR">기본 규칙</button><button class="p" id="shOk">적용하기</button></div>
+    <div class="sbtn"><button class="s" id="shR">기본값</button><button class="p" id="shOk">적용하기</button></div>
   </div>
 </div>
 
@@ -332,126 +340,121 @@ const RAW=`1928,43.81,62.15,3.08,0.84,1.49,0.10
 const D={};
 for(const l of RAW.split('\n')){const a=l.split(',').map(Number);D[a[0]]={sp:a[1]/100,sm:a[2]/100,bill:a[3]/100,bond:a[4]/100,re:a[5]/100,gold:a[6]/100}}
 const Y0=1929,Y1=2025;
-const ASSET={sp:'대형주',sm:'소형주',bill:'현금',bond:'국채',re:'부동산',gold:'금'};
-const ASSET_FULL={sp:'미국 대형주 (S&P 500)',sm:'미국 소형주',bill:'현금 (3개월 국채)',bond:'미국 10년 국채',re:'미국 부동산',gold:'금'};
-const prev=(y,k,n=1)=>D[y-n]?D[y-n][k]:null;
-const eq=(ks,t)=>{const o={};ks.forEach(k=>o[k]=(o[k]||0)+t/ks.length);return o};
-const mix=(...ps)=>{const o={};ps.forEach(p=>{for(const k in p)o[k]=(o[k]||0)+p[k]});return o};
-const STK=k=>k==='sp'||k==='sm'||k.startsWith('i:'),RISKY=k=>STK(k)||k==='re'||k==='gold',SAFE=k=>k==='bill'||k==='bond';
-const pick=(sel,g)=>sel.filter(typeof g==='function'?g:k=>g.includes(k));
-// 업종 데이터 (Ken French 12개 업종) — data/ind12.json을 불러와 D[y]['i:업종']에 넣음
-let IND=null;
-const name=k=>ASSET[k]||(IND&&IND.names[k.slice(2)])||k;
-const indVal=(tbl,y,k)=>{const r=IND&&IND[tbl][y];if(!r)return null;const v=r[IND.keys.indexOf(k)];return v==null?null:v};
-const hist=(k,y0,n)=>{const r=[];for(let y=y0-n;y<y0;y++){const v=D[y]&&D[y]['i:'+k];if(v!=null)r.push(v)}return r};
-const mean=a=>a.reduce((x,y)=>x+y,0)/a.length,sdv=a=>{const m=mean(a);return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/Math.max(1,a.length-1))};
-const geo=a=>Math.pow(a.reduce((x,y)=>x*(1+y),1),1/a.length)-1;
-const rankBy=(arr,f)=>{const s=[...arr].sort((a,b)=>f(b)-f(a));return k=>s.indexOf(k)+1};
-// 투자자별 업종 선별: y0년 시작 기준, y0-1년까지의 데이터만 사용. 반환 [{k,pass,why}]
-const SCR={
- buffett:y0=>{const ks=IND.keys,sc=k=>{const h=hist(k,y0,10);return h.length<2?-9:mean(h)/sdv(h)},rk=rankBy(ks,sc);return ks.map(k=>{const h=hist(k,y0,10);return{k,pass:rk(k)<=6,why:h.length<2?'직전 데이터가 부족해 기본 순서로 선별':`10년 평균 ${pct(mean(h))}, 변동성 ${pct(sdv(h)).replace('+','')} · 꾸준함 ${rk(k)}위`}})},
- graham:y0=>{const ks=IND.keys,b=k=>indVal('beme',y0-1,k)??-9,rk=rankBy(ks,b);return ks.map(k=>({k,pass:rk(k)<=5,why:`장부가/시가 ${b(k).toFixed(2)} (높을수록 쌈) · ${rk(k)}위`}))},
- lynch:y0=>{const ks=IND.keys,g=k=>{const h=hist(k,y0,5);return h.length?geo(h):-9},b=k=>indVal('beme',y0-1,k)??0,rk=rankBy(ks,g),med=[...ks.map(b)].sort((x,y)=>x-y)[6];return ks.map(k=>({k,pass:rk(k)<=6&&b(k)>=med*0.8,why:`5년 연평균 ${pct(g(k))} (${rk(k)}위), 장부가/시가 ${b(k).toFixed(2)}`}))},
- dalio:y0=>IND.keys.map(k=>({k,pass:true,why:`10년 변동성 ${pct(sdv(hist(k,y0,10))).replace('+','')} → 변동성이 클수록 비중 작게`})),
- livermore:y0=>{const ks=IND.keys,p=k=>D[y0-1]?D[y0-1]['i:'+k]:-9,rk=rankBy(ks,p);return ks.map(k=>({k,pass:p(k)>0&&rk(k)<=4,why:`직전 해 ${pct(p(k))} · ${rk(k)}위`}))},
- oneil:y0=>{const ks=IND.keys,p=k=>D[y0-1]?D[y0-1]['i:'+k]:-9,rk=rankBy(ks,p);return ks.map(k=>({k,pass:rk(k)<=3,why:`직전 해 ${pct(p(k))} · ${rk(k)}위`}))}
-};
-// 업종 모드에서 원칙상 함께 들고 가는 안전 자산
-const PART={buffett:['bill'],graham:['bond'],dalio:['bond','gold'],lynch:[],livermore:[],oneil:[]};
-const PART_TXT={buffett:'현금 10% (폭락 다음 해엔 0%)',graham:'국채 25~75% (시장 가격에 따라)',dalio:'국채·금도 위험 균형에 포함',lynch:'',livermore:'추세가 꺾이면 현금으로 대피',oneil:'시장이 하락장이면 현금으로 대피'};
-// 직전 최대 10년 변동성 (금처럼 고정가격 시기는 최소 5%로 바닥 처리)
-const vol=(y,k)=>{const r=[];for(let i=1;i<=10&&D[y-i];i++)r.push(D[y-i][k]);if(r.length<3)return .15;const m=r.reduce((a,b)=>a+b)/r.length;return Math.max(.05,Math.sqrt(r.reduce((a,b)=>a+(b-m)**2,0)/(r.length-1)))};
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=v=>{if(v>=1e12)return(v/1e12).toFixed(v>=1e13?0:1)+'조원';if(v>=1e8)return(v/1e8).toFixed(v>=1e10?0:1)+'억원';return Math.round(v/1e4).toLocaleString('ko-KR')+'만원'};
+const pct=(r,d=1)=>(r>0?'+':'')+(r*100).toFixed(d)+'%';
+const pp=r=>(r*100).toFixed(1)+'%';
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+const sdv=a=>{if(a.length<2)return 0;const m=mean(a);return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/(a.length-1))};
 
-// 새 투자자는 이 배열에 하나 추가하면 끝.
-// w(y): 기본 규칙 / c(y,sel): 세부 조정에서 고른 자산(sel)으로 같은 원칙 적용. 둘 다 y년 '직전'까지의 데이터만 사용.
-// pool: 이 투자자 기준으로 걸러진 후보와 이유 / out: 제외된 자산과 이유 / fix: 항상 포함(대피처)
+// ===== 월별 퀀트 엔진 =====
+// 데이터: data/quant.json (Ken French 월별 포트폴리오·팩터, FRED VIX). 국채·금·부동산은 Damodaran 연간 수익률을 달마다 고르게 나눠 써요.
+let Q=null;
+const LBL={lowPER:'저PER',highPER:'고PER',lowPBR:'저PBR',highPBR:'고PBR',highROE:'고ROE',lowROE:'저ROE',small:'소형주',large:'대형주',momUp:'모멘텀 상위',momDown:'모멘텀 하위',lowInv:'저투자',highInv:'고투자',mkt:'미국 주식 전체',bond:'국채',gold:'금',re:'부동산',bill:'현금'};
+const ADESC={mkt:'미국 상장 주식 전체 (시가총액가중)',bond:'미국 10년 국채 (연간 수익률을 달마다 나눔)',gold:'금 (연간 수익률을 달마다 나눔)',re:'미국 부동산 (연간 수익률을 달마다 나눔)',bill:'3개월 국채 (예금 같은 현금)'};
+const KEYS=['lowPER','highPER','lowPBR','highPBR','highROE','lowROE','small','large','momUp','momDown','lowInv','highInv','mkt','bond','gold','re','bill'];
+const SAFE=k=>k==='bill'||k==='bond'||k==='gold'||k==='re';
+const STOCKY=k=>!SAFE(k);
+const yOf=i=>1926+Math.floor((i+6)/12),mOf=i=>(i+6)%12+1,iOf=(y,m)=>(y-1926)*12+m-7;
+const annM=(k,i)=>{const a=D[yOf(i)]&&D[yOf(i)][k];return a==null?null:Math.pow(1+a,1/12)-1};
+let FB=new Set(); // 데이터가 없어 시장 전체로 대신한 신호
+const ret=(k,i)=>{if(k==='mkt')return Q.mkt[i];if(k==='bill')return Q.rf[i];if(k==='bond'||k==='gold'||k==='re'){const v=annM(k,i);return v??Q.rf[i]}
+  const v=Q.sig[k]&&Q.sig[k][i];if(v==null){FB.add(k);return Q.mkt[i]}return v};
+let MI=[];const buildMI=()=>{let x=1;MI=Q.mkt.map(r=>x*=1+r)};
+const trendUp=i=>{if(i<10)return true;let s=0;for(let j=i-10;j<i;j++)s+=MI[j];return MI[i-1]>=s/10}; // 직전 달 시장 지수가 10개월 평균 이상
+const val36=i=>{if(i<37)return .5;const m=MI[i-1]/MI[i-37]-1;return m>.5?.25:m<0?.75:.5}; // 그레이엄: 직전 3년 시장 상승 50%↑면 주식 25%, 손실이면 75%
+
+// 전략 설정 → 이번 달 목표 비중. i달 직전까지의 데이터만 씀.
+const target=(c,i,last)=>{let w={};let t=0;for(const k in c.w){if(c.w[k]>0){w[k]=c.w[k];t+=c.w[k]}}if(!t)return{w:{bill:1},st:''};for(const k in w)w[k]/=t;
+  const fl=[],ks=()=>Object.keys(w),sum=a=>a.reduce((s,k)=>s+(w[k]||0),0);
+  const scaleTo=(a,to)=>{const s=sum(a);if(s>0)a.forEach(k=>w[k]=w[k]/s*to)};
+  if(c.val&&c.val.on){const s=val36(i),S=ks().filter(STOCKY);let O=ks().filter(SAFE);if(!O.length){w.bond=0;O=['bond']}
+    if(sum(O)===0)O.forEach(k=>w[k]=1);scaleTo(S,s);scaleTo(O,1-s);fl.push('v'+s)}
+  const f=i>0?Q.fear[i-1]:null;
+  if(c.fear&&c.fear.on&&f!=null&&f>=c.fear.th){const S=ks().filter(STOCKY);
+    if(c.fear.mode==='greedy'){const b=w.bill||0;if(b>0&&S.length){delete w.bill;scaleTo(S,sum(S)+b);fl.push('g')}}
+    else{const s=sum(S),keep=s*c.fear.lvl/100;scaleTo(S,keep);w.bill=(w.bill||0)+(s-keep);fl.push('f')}}
+  if(c.trend&&c.trend.on&&!trendUp(i)){w={bill:1};fl.push('t')}
+  if(c.stop&&c.stop.on&&last!=null&&last<=-c.stop.th/100){w={bill:1};fl.push('s')}
+  for(const k in w)if(!(w[k]>1e-9))delete w[k];
+  return{w,st:fl.join()}};
+
+// 한 전략을 i0~i1달 동안 굴림
+const run=(c,i0,i1,amt)=>{let hold=null,v=amt,pk=amt,mdd=0,turn=0,st=null,last=null,nReb=0;const rs=[],mv=[amt],pts=[{y:yOf(i0)-1,v:amt,r:0,w:null}];let yStart=amt,cur={};
+  for(let i=i0;i<=i1;i++){const mo=mOf(i),first=i===i0;
+    const sched=first||c.rebal==='M'||(c.rebal==='Q'&&mo%3===1)||(c.rebal==='Y'&&mo===1);
+    const t=target(c,i,last);
+    if(sched||t.st!==st){
+      if(!first){const now=Object.fromEntries(Object.entries(hold).map(([k,x])=>[k,x/v]));const all=new Set([...Object.keys(now),...Object.keys(t.w)]);let d=0;all.forEach(k=>d+=Math.abs((t.w[k]||0)-(now[k]||0)));if(d>1e-6){turn+=d/2;nReb++}}
+      hold=Object.fromEntries(Object.entries(t.w).map(([k,x])=>[k,x*v]));st=t.st;cur=t.w}
+    let nv=0;for(const k in hold){hold[k]*=1+ret(k,i);nv+=hold[k]}
+    const r=nv/v-1;v=nv;rs.push(r);mv.push(v);pk=Math.max(pk,v);mdd=Math.min(mdd,v/pk-1);last=r;
+    if(mo===12||i===i1){pts.push({y:yOf(i),v,r:v/yStart-1,w:Object.fromEntries(Object.entries(hold).map(([k,x])=>[k,x/v]))});yStart=v}}
+  const n=rs.length,yrs=n/12,ex=rs.map((r,j)=>r-Q.rf[i0+j]),sd=sdv(ex);
+  const pos=rs.filter(r=>r>0),neg=rs.filter(r=>r<0);
+  return{v,pts,mv,i0,mdd,cagr:Math.pow(v/amt,1/yrs)-1,sharpe:sd>0?mean(ex)/sd*Math.sqrt(12):0,win:pos.length/n,
+    pl:neg.length&&pos.length?mean(pos)/Math.abs(mean(neg)):null,turn:turn/yrs,vol:sdv(rs)*Math.sqrt(12)}};
+
+// 대가들 = 같은 엔진의 프리셋. w 비중(%), rebal: M 매월·Q 분기·Y 매년·N 안 함
 const STRATS=[
- {id:'buffett',name:'워런 버핏',ini:'버',tag:'가치투자',color:'#3182f6',
-  rule:'평소엔 인덱스 90%·현금 10%, 시장이 폭락한 다음 해엔 현금까지 전부 주식으로',
-  detail:'"남들이 두려워할 때 욕심을 내라"는 원칙과, 가족에게 남긴 "S&P 500 인덱스 90%, 단기국채 10%" 지침을 합쳤어요. 직전 해 주식이 15% 넘게 빠지면 다음 해는 주식 100%로 공격해요.',
-  pool:[['sp','이익을 꾸준히 내는 큰 기업들의 묶음'],['sm','작아도 좋은 사업이면 투자 대상'],['bill','기회가 올 때까지 기다리는 현금'],['bond','대기 자금을 맡겨두는 곳']],
-  out:[['gold','스스로 이익을 만들어내지 않는 자산이라 기피'],['re','상장 기업 지분 중심으로 투자']],
-  def:['sp','bill'],
-  w:y=>prev(y,'sp')<-0.15?{sp:1}:{sp:.9,bill:.1},
-  c:(y,s)=>{const a=pick(s,RISKY),d=pick(s,SAFE);if(!a.length)return eq(d,1);if(!d.length||prev(y,'sp')<-0.15)return eq(a,1);return mix(eq(a,.9),eq(d,.1))},
-  crit:{ind:['꾸준함: 직전 10년 평균 수익 ÷ 변동성 상위 6개 업종 (해자 있는 사업은 실적이 안정적이라는 원칙의 대용)'],
-        stk:['10년 평균 ROE 15% 이상','부채/자본 0.5 이하','최근 10년 중 이익 감소가 2번 이하','영업이익률 업종 상위 30%','PER 25 이하 (좋은 기업을 적당한 가격에)']}},
- {id:'graham',name:'벤저민 그레이엄',ini:'그',tag:'가치투자',color:'#00a6a6',
-  rule:'주식·채권 50:50이 기본, 시장이 비싸면 주식 25%, 싸면 75%',
-  detail:'『현명한 투자자』의 방어적 투자자 원칙이에요. 주식 비중을 25~75% 사이에서 조절해요. 여기선 "비싸다"를 직전 3년 주가 상승 50% 초과, "싸다"를 직전 3년 손실로 판단해요.',
-  pool:[['sp','크고 재무가 튼튼한 기업 주식'],['sm','자산가치보다 싸게 거래되는 작은 기업'],['bond','방어적 투자자의 절반을 맡는 우량 채권'],['bill','채권 대신 쓸 수 있는 안전 자산']],
-  out:[['gold','이익·자산가치로 값을 매길 수 없는 자산'],['re','주식과 우량 채권만 다룸']],
-  def:['sp','bond'],
-  w:y=>{const s=gStock(y);return{sp:s,bond:1-s}},
-  c:(y,s)=>{const st=pick(s,STK),b=pick(s,['bond','bill']);if(!st.length)return eq(b,1);if(!b.length)return eq(st,1);const k=gStock(y);return mix(eq(st,k),eq(b,1-k))},
-  crit:{ind:['장부가 대비 시가가 가장 싼 상위 5개 업종 (안전마진 원칙)'],
-        stk:['PER 15 이하','PER × PBR 22.5 이하','유동비율 2 이상','최근 10년 연속 흑자','배당을 끊지 않고 지급','매출 규모가 큰 기업']}},
- {id:'lynch',name:'피터 린치',ini:'린',tag:'성장주',color:'#f59f00',
-  rule:'시장 타이밍은 하지 않고 항상 주식 100%, 그중 절반은 작은 성장주',
-  detail:'"시장 예측에 쓰는 시간은 낭비"라는 원칙대로 늘 주식에 몸담아요. 덜 알려진 작은 회사에서 대박주(텐배거)를 찾던 스타일을 소형주 50% + 대형주 50%로 옮겼어요.',
-  pool:[['sp','이해하기 쉬운 우량 성장 기업'],['sm','텐배거가 나오는 덜 알려진 작은 회사']],
-  out:[['bond','장기적으로 주식보다 수익이 낮다고 봄'],['bill','시장 타이밍용 현금을 쌓아두지 않음'],['gold','기업이 아니라 분석 대상이 아님'],['re','주식 투자 원칙 밖의 자산']],
-  def:['sp','sm'],
-  w:()=>({sp:.5,sm:.5}),
-  c:(y,s)=>eq(s,1),
-  crit:{ind:['직전 5년 성장 상위 6개 중, 가격이 지나치게 비싸지 않은 업종 (적정 가격의 성장 원칙)'],
-        stk:['PEG(PER ÷ 이익성장률) 1 이하','EPS 연 성장률 15~30%','부채/자본 0.35 이하','재고 증가율이 매출 증가율보다 낮음']}},
+ {id:'mine',name:'나의 퀀트 전략',ini:'나',tag:'직접 설계',color:'#191f28',mine:1,
+  rule:'PER·PBR·ROE·시가총액·모멘텀·공포지수를 조합해 직접 만드는 전략',
+  detail:'세부 조정에서 신호별 비중과 리밸런싱 주기, 공포지수·추세·손절 같은 위험 관리 규칙을 정해요. 기본값은 저PER 50% + 고ROE 50%, 분기마다 리밸런싱, 공포지수 30 이상이면 주식을 절반으로 줄이는 전략이에요.',
+  cfg:{w:{lowPER:50,highROE:50},rebal:'Q',fear:{on:true,mode:'cut',th:30,lvl:50},trend:{on:false},stop:{on:false,th:10},val:{on:false}}},
+ {id:'buffett',name:'워런 버핏',ini:'버',tag:'우량 가치',color:'#3182f6',
+  rule:'돈 잘 버는 회사(고ROE)를 싸게(저PER) 사서 오래 보유, 공포가 클 때 더 산다',
+  detail:'"훌륭한 기업을 적정한 가격에"라는 원칙을 수익성 상위 20%(고ROE) 45% + PER 하위 20%(저PER) 45% + 현금 10%로 옮겼어요. 매년 1월에만 리밸런싱해요. "남들이 두려워할 때 욕심내라"는 원칙대로 공포지수가 30 이상이면 남겨둔 현금까지 주식에 넣어요.',
+  cfg:{w:{highROE:45,lowPER:45,bill:10},rebal:'Y',fear:{on:true,mode:'greedy',th:30,lvl:100},trend:{on:false},stop:{on:false,th:10},val:{on:false}}},
+ {id:'graham',name:'벤저민 그레이엄',ini:'그',tag:'안전마진',color:'#00a6a6',
+  rule:'이익·장부가 대비 싼 주식(저PER·저PBR)을 분산해서 사고, 채권과 25~75%로 나눈다',
+  detail:'『현명한 투자자』의 방어적 투자자 원칙이에요. 저PER 하위 20%와 저PBR 하위 20%를 반씩 담은 주식 바구니와 국채를 나눠 들고, 직전 3년 시장이 50% 넘게 올랐으면 주식 25%, 손실이었으면 75%, 그 사이면 50%로 매년 조절해요.',
+  cfg:{w:{lowPER:25,lowPBR:25,bond:50},rebal:'Y',fear:{on:false,mode:'cut',th:30,lvl:50},trend:{on:false},stop:{on:false,th:10},val:{on:true}}},
+ {id:'lynch',name:'피터 린치',ini:'린',tag:'성장 발굴',color:'#f59f00',
+  rule:'작고 덜 알려진 성장 기업에서 대박주를 찾고, 시장 타이밍은 하지 않는다',
+  detail:'소형주 하위 20% 40% + 고ROE 30% + 저PER 30%로, "적정 가격의 성장주"를 작은 회사 위주로 찾던 스타일을 옮겼어요. 시장 예측은 하지 않아서 늘 주식 100%예요. 매년 리밸런싱해요.',
+  cfg:{w:{small:40,highROE:30,lowPER:30},rebal:'Y',fear:{on:false,mode:'cut',th:30,lvl:50},trend:{on:false},stop:{on:false,th:10},val:{on:false}}},
  {id:'dalio',name:'레이 달리오',ini:'달',tag:'자산배분',color:'#7b61ff',
   rule:'올웨더: 주식 30%, 국채 55%, 금 7.5%, 실물자산 7.5%',
-  detail:'어떤 경제 환경에서도 버티도록 위험을 고르게 나눈 올웨더 포트폴리오예요. 원래 원자재 7.5% 자리는 데이터가 있는 부동산으로 대신했어요. 1971년 이전 금은 가격이 고정돼 거의 움직이지 않았어요. 세부 조정에서는 고른 자산마다 위험(직전 10년 변동성)이 같아지도록 비중을 자동 계산해요.',
-  pool:[['sp','성장기에 강한 자산'],['sm','성장기에 더 크게 움직이는 자산'],['bond','경기 침체·디플레이션 방어'],['gold','인플레이션·화폐가치 하락 방어'],['re','인플레이션에 강한 실물자산'],['bill','변동성이 거의 없는 완충 자산']],
-  out:[],
-  def:['sp','bond','gold','re'],
-  w:()=>({sp:.3,bond:.55,gold:.075,re:.075}),
-  c:(y,s)=>{const iv=s.map(k=>1/vol(y,k)),t=iv.reduce((a,b)=>a+b,0),o={};s.forEach((k,i)=>o[k]=iv[i]/t);return o},
-  crit:{ind:['12개 업종 모두 후보, 고른 업종의 위험(변동성)이 같아지도록 비중 조절'],
-        stk:['개별 종목 선택보다 자산 분산이 핵심이라 종목 단위는 해당 없음 — 자산군·업종 탭을 쓰세요']}},
- {id:'livermore',name:'제시 리버모어',ini:'리',tag:'추세추종',color:'#f04452',
-  rule:'시장이 오르는 중이면 주식 100%, 꺾였으면 전부 현금',
-  detail:'"시장의 큰 흐름에 올라타고, 틀리면 빨리 빠져나와라"는 추세 매매 원칙이에요. 직전 해 주식이 올랐으면 주식, 떨어졌으면 현금으로 대피해요. 세부 조정에서는 고른 자산 중 직전 해 오른 것만 나눠 사요.',
-  pool:[['sp','흐름이 뚜렷한 대표 주식시장'],['sm','추세가 더 강하게 나타나는 시장'],['gold','원자재처럼 큰 추세가 생기는 자산']],
-  out:[['bond','주로 주식·원자재의 가격 흐름을 매매'],['re','빠르게 사고팔 수 없는 자산']],
-  fix:'bill',def:['sp'],
-  w:y=>prev(y,'sp')>0?{sp:1}:{bill:1},
-  c:(y,s)=>{const up=s.filter(k=>prev(y,k)>0);return up.length?eq(up,1):{bill:1}},
-  crit:{ind:['직전 해 상승한 업종 중 수익률 상위 4개 (오르는 쪽에 올라타기)'],
-        stk:['주가가 52주 신고가의 5% 이내','주가가 200일 이동평균 위','업종 안에서 수익률 1~2위 주도주','손실 10%에서 손절 (매도 규칙)']}},
- {id:'oneil',name:'윌리엄 오닐',ini:'오',tag:'추세추종',color:'#e8590c',
-  rule:'시장이 상승장일 때만, 가장 강했던 쪽(대형주·소형주)에 100%',
-  detail:'CAN SLIM의 "M(시장 방향)"과 "L(주도주)" 원칙이에요. 직전 해 시장이 하락이면 현금, 상승이면 고른 자산 중 가장 많이 오른 쪽을 몰아서 사요.',
-  pool:[['sp','주도주가 모인 대형 시장'],['sm','고성장 주도주가 많이 나오는 시장']],
-  out:[['bond','CAN SLIM은 주식 전용 방법'],['gold','실적(EPS)이 없는 자산'],['re','실적 성장으로 고를 수 없는 자산']],
-  fix:'bill',def:['sp','sm'],
-  w:y=>prev(y,'sp')<=0?{bill:1}:(prev(y,'sm')>prev(y,'sp')?{sm:1}:{sp:1}),
-  c:(y,s)=>{if(prev(y,'sp')<=0)return{bill:1};const b=[...s].sort((a,c)=>prev(y,c)-prev(y,a))[0];return{[b]:1}},
-  crit:{ind:['직전 해 수익률 상위 3개 주도 업종 (시장이 하락장이면 현금)'],
-        stk:['최근 분기 EPS 25% 이상 증가','최근 3년 연간 EPS 25% 이상 증가','52주 신고가의 15% 이내','상대강도 상위 20%','기관 보유 증가 (데이터 확보 여부 확인 필요)','손실 7~8%에서 손절 (매도 규칙)']}},
- {id:'index',name:'S&P 500 그냥 보유',ini:'S',tag:'기준선',color:'#8b95a1',base:1,
-  rule:'아무것도 안 하고 미국 대표지수를 계속 들고 있기',detail:'대가들이 정말 시장을 이겼는지 비교하는 기준이에요.',w:()=>({sp:1})},
+  detail:'어떤 경제 환경에서도 버티도록 위험을 고르게 나눈 올웨더 포트폴리오예요. 원자재 자리는 데이터가 있는 부동산으로 대신했고, 분기마다 리밸런싱해요. 국채·금·부동산은 연간 수익률을 달마다 나눠 써서 해 중간의 출렁임이 실제보다 작게 나와요.',
+  cfg:{w:{mkt:30,bond:55,gold:7.5,re:7.5},rebal:'Q',fear:{on:false,mode:'cut',th:30,lvl:50},trend:{on:false},stop:{on:false,th:10},val:{on:false}}},
+ {id:'livermore',name:'제시 리버모어',ini:'리',tag:'추세 매매',color:'#f04452',
+  rule:'가장 강하게 오르는 주식에 집중, 시장이 꺾이거나 10% 잃으면 바로 현금',
+  detail:'직전 12개월 상승률 상위 10%(모멘텀) 종목 묶음에 100% 집중해요. 시장 지수가 10개월 평균 아래로 내려가면 현금으로 대피하고, 한 달에 10% 이상 잃으면 다음 달은 현금으로 쉬어요. 매달 점검해요.',
+  cfg:{w:{momUp:100},rebal:'M',fear:{on:false,mode:'cut',th:30,lvl:50},trend:{on:true},stop:{on:true,th:10},val:{on:false}}},
+ {id:'oneil',name:'윌리엄 오닐',ini:'오',tag:'성장 모멘텀',color:'#e8590c',
+  rule:'이익이 좋은 주도주(고ROE·모멘텀)를 상승장에서만, 8% 손실이면 손절',
+  detail:'CAN SLIM의 C·A(뛰어난 이익)는 고ROE, L(주도주)은 모멘텀 상위 10%로 옮겨 반반 담아요. M(시장 방향)대로 시장이 10개월 평균 아래면 현금이고, 한 달에 8% 이상 잃으면 다음 달은 현금이에요. 매달 점검해요.',
+  cfg:{w:{momUp:50,highROE:50},rebal:'M',fear:{on:false,mode:'cut',th:30,lvl:50},trend:{on:true},stop:{on:true,th:8},val:{on:false}}},
+ {id:'index',name:'미국 주식 전체 보유',ini:'S',tag:'기준선',color:'#8b95a1',base:1,
+  rule:'아무것도 안 하고 미국 상장 주식 전체를 계속 들고 있기',detail:'대가들과 내 전략이 정말 시장을 이겼는지 비교하는 기준이에요.',cfg:{w:{mkt:100},rebal:'N'}},
  {id:'cash',name:'예금만 하기',ini:'예',tag:'기준선',color:'#b0b8c1',base:1,
-  rule:'단기 국채(예금 같은 현금)만 굴리기',detail:'위험 없이 이자만 받았을 때예요.',w:()=>({bill:1})}
+  rule:'단기 국채(예금 같은 현금)만 굴리기',detail:'위험 없이 이자만 받았을 때예요.',cfg:{w:{bill:100},rebal:'N'}}
 ];
-function gStock(y){const a=prev(y,'sp',1),b=prev(y,'sp',2),c=prev(y,'sp',3);if(c===null)return .5;const m=(1+a)*(1+b)*(1+c)-1;return m>.5?.25:m<0?.75:.5}
 const on={};STRATS.forEach(s=>on[s.id]=s.id!=='cash');
-const tune={}; // id -> 고른 자산·업종 키 배열 (없으면 기본 규칙). 업종 키는 'i:BusEq' 형태
-const isInd=a=>a.some(k=>k.startsWith('i:'));
+const tune={}; // id → 세부 조정한 설정
+const cfgOf=s=>tune[s.id]||s.cfg;
+const REB={M:'매월',Q:'분기마다',Y:'매년',N:'리밸런싱 없음'};
+const cfgTxt=c=>{const t=Object.values(c.w).reduce((a,b)=>a+(+b||0),0)||1;const p=Object.entries(c.w).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${LBL[k]} ${Math.round(v/t*100)}%`).join(' · ');
+  const r=[p,REB[c.rebal]+(c.rebal==='N'?'':' 리밸런싱')];
+  if(c.val&&c.val.on)r.push('시장 가격 따라 주식 25~75%');
+  if(c.fear&&c.fear.on)r.push(c.fear.mode==='greedy'?`공포지수 ${c.fear.th}↑면 현금까지 매수`:`공포지수 ${c.fear.th}↑면 주식 ${c.fear.lvl}%로`);
+  if(c.trend&&c.trend.on)r.push('하락 추세면 현금');
+  if(c.stop&&c.stop.on)r.push(`월 -${c.stop.th}% 손절`);
+  return r.join(' · ')};
+const hold=w=>Object.entries(w).filter(([,v])=>v>.005).sort((a,b)=>b[1]-a[1]).map(([k,v])=>LBL[k]+' '+Math.round(v*100)+'%').join(' · ');
 
 const EV={1929:'검은 목요일, 대공황 시작',1931:'대공황 최악의 해',1933:'뉴딜 정책, 반등 시작',1937:'경기 재침체',1941:'진주만 공습, 미국 참전',1945:'2차 세계대전 종전',1954:'전후 대호황',1958:'아이젠하워 호황',1966:'인플레이션의 시작',1971:'닉슨 쇼크, 금 태환 정지',1973:'1차 오일쇼크',1974:'스태그플레이션, 주가 폭락',1979:'2차 오일쇼크, 금값 폭등',1981:'볼커의 초고금리',1982:'금리 인하, 대세 상승장 출발',1987:'블랙먼데이 하루 -22%',1990:'걸프전, 경기침체',1995:'인터넷 붐',1997:'아시아 외환위기',1999:'닷컴 버블 정점',2000:'닷컴 버블 붕괴',2001:'9·11 테러',2002:'엔론 회계부정, 약세장 3년째',2003:'이라크전, 반등',2008:'글로벌 금융위기',2009:'양적완화, 바닥 탈출',2011:'미국 신용등급 강등',2013:'금값 급락',2018:'미중 무역분쟁',2020:'코로나19 팬데믹',2021:'유동성 랠리',2022:'급격한 금리 인상',2023:'AI 랠리',2025:'금값 급등'};
 const SCEN=[{n:'대공황',a:1929,b:1949},{n:'오일쇼크',a:1970,b:1989},{n:'닷컴·금융위기',a:2000,b:2012},{n:'최근 10년',a:2016,b:2025},{n:'전체 97년',a:1929,b:2025}];
 const AMT=[{n:'100만원',v:1e6},{n:'1,000만원',v:1e7},{n:'1억원',v:1e8}];
 let ys=2000,ye=2012,amt=1e7;
 
-const $=id=>document.getElementById(id);
-const fmt=v=>{if(v>=1e12)return(v/1e12).toFixed(v>=1e13?0:1)+'조원';if(v>=1e8)return(v/1e8).toFixed(v>=1e10?0:1)+'억원';return Math.round(v/1e4).toLocaleString('ko-KR')+'만원'};
-const pct=(r,d=1)=>(r>0?'+':'')+(r*100).toFixed(d)+'%';
-const hold=w=>Object.entries(w).sort((a,b)=>b[1]-a[1]).map(([k,v])=>name(k)+(v<1?' '+Math.round(v*1000)/10+'%':' 100%')).join(' · ');
-
-// 설정 UI
+// ===== 1·2페이지 설정 =====
 const yOpts=(sel,from,to,cur)=>{sel.innerHTML='';for(let y=from;y<=to;y++){const o=document.createElement('option');o.value=y;o.textContent=y+'년';if(y===cur)o.selected=true;sel.appendChild(o)}};
 const drawYears=()=>{yOpts($('ys'),Y0,Y1,ys);yOpts($('ye'),Y0,Y1,ye)};
 const drawScen=()=>{$('scen').innerHTML=SCEN.map((s,i)=>`<button class="chip" data-i="${i}" aria-pressed="${s.a===ys&&s.b===ye}">${s.n}<small>${s.a}–${s.b}</small></button>`).join('')};
 const drawAmt=()=>{$('amts').innerHTML=AMT.map((a,i)=>`<button class="chip" data-i="${i}" aria-pressed="${a.v===amt}">${a.n}</button>`).join('')};
-const modeTxt=s=>s.base?'':tune[s.id]?(isInd(tune[s.id])?`<div class="mode">세부 조정 · 업종 ${tune[s.id].filter(k=>k.startsWith('i:')).length}개: ${tune[s.id].filter(k=>k.startsWith('i:')).map(name).join(', ')}</div>`:`<div class="mode">세부 조정 · ${tune[s.id].map(name).join(', ')}${s.fix?' + 현금 대피':''}</div>`):'<div class="mode d">기본 규칙으로 투자</div>';
+const modeTxt=s=>s.base?'':`<div class="mode${tune[s.id]?'':' d'}">${tune[s.id]?'세부 조정 · ':''}${cfgTxt(cfgOf(s))}</div>`;
 const invRow=s=>`<div class="inv"><div class="av" style="background:${s.color}">${s.ini}</div><div><b>${s.name}</b><span class="tag">${s.tag}</span><p>${s.rule}</p>${modeTxt(s)}${s.base?'':`<button class="adj" data-adj="${s.id}">세부 조정</button>`}<details class="more"><summary>규칙 자세히</summary><div>${s.detail}</div></details></div><button class="tg" data-id="${s.id}" aria-pressed="${on[s.id]}" aria-label="${s.name} 출전"></button></div>`;
 const drawInv=()=>{$('invs').innerHTML=STRATS.filter(s=>!s.base).map(invRow).join('')+'<p class="grp">비교 기준선</p>'+STRATS.filter(s=>s.base).map(invRow).join('');if(window.mfReady)setCta()};
 $('scen').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const s=SCEN[b.dataset.i];ys=s.a;ye=s.b;drawScen();drawYears()});
@@ -460,40 +463,49 @@ $('ys').addEventListener('change',e=>{ys=+e.target.value;if(ye<ys){ye=ys;drawYea
 $('ye').addEventListener('change',e=>{ye=+e.target.value;if(ye<ys){ys=ye;drawYears()}drawScen()});
 $('invs').addEventListener('click',e=>{const j=e.target.closest('.adj');if(j){openSheet(j.dataset.adj);return}const b=e.target.closest('.tg');if(!b)return;on[b.dataset.id]=!on[b.dataset.id];drawInv()});
 drawYears();drawScen();drawAmt();drawInv();
-fetch('data/ind12.json').then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{IND=j;for(const y in j.ret){if(D[y])j.keys.forEach((k,i)=>{if(j.ret[y][i]!=null)D[y]['i:'+k]=j.ret[y][i]})}}).catch(()=>{IND=null});
-// 세부 조정 시트
-let cur=null,tab='asset',draft=[],draftI=[];
-const optRow=(k,why,chk,dis,lock)=>`<label class="opt${dis?' x':''}"><input type="checkbox" value="${k}" ${chk?'checked':''} ${dis?'disabled':''}><span style="flex:1"><b>${ASSET_FULL[k]}</b><p>${why}</p></span>${lock?`<span class="lock">${lock}</span>`:''}</label>`;
-const indRow=(o,chk)=>`<label class="opt${o.pass?'':' x'}"><input type="checkbox" value="i:${o.k}" ${chk?'checked':''} ${o.pass?'':'disabled'}><span style="flex:1"><b>${IND.names[o.k]}</b><p>${IND.desc[o.k]}<br>${o.why}</p></span></label>`;
-const body=()=>{const s=cur;
-  if(tab==='asset'){$('shB').innerHTML=`<p class="hd2">${s.name}의 기준을 통과한 자산</p>`+s.pool.map(([k,w])=>optRow(k,w,draft.includes(k))).join('')+(s.fix?`<p class="hd2">항상 포함</p>`+optRow(s.fix,'추세가 꺾이면 피신하는 대피처',1,1,'고정'):'')+(s.out.length?`<p class="hd2">이 투자자 기준에서 제외</p>`+s.out.map(([k,w])=>optRow(k,w,0,1)).join(''):'')+`<p class="note">후보와 제외 이유는 각 투자자의 공개된 원칙을 자산군에 옮긴 해석이에요.</p>`;return}
-  if(tab==='ind'){if(!IND){$('shB').innerHTML=`<div class="wait"><b>업종 데이터를 불러오지 못했어요</b>잠시 후 다시 열어주세요.</div>`;return}
-    const r=SCR[s.id](ys),ok=r.filter(o=>o.pass),no=r.filter(o=>!o.pass);
-    $('shB').innerHTML=`<p class="hd2">${ys}년 시작 기준 · ${ys-1}년까지 데이터로 선별한 미국 업종</p><ol class="crit">${s.crit.ind.map(x=>`<li>${x}</li>`).join('')}</ol><p class="hd2">기준 통과 (${ok.length}개)</p>`+ok.map(o=>indRow(o,draftI.includes('i:'+o.k))).join('')+(PART_TXT[s.id]?`<p class="note">함께 들어가는 자산: ${PART_TXT[s.id]}</p>`:'')+(no.length?`<p class="hd2">기준 밖 (${no.length}개)</p>`+no.map(o=>indRow(o,0)).join(''):'')+`<p class="note">업종 수익률·장부가/시가: Ken French Data Library 12개 업종. 선별 기준은 투자자 원칙을 업종 데이터로 옮긴 해석이에요.</p>`;return}
-  const c=s.crit.stk;$('shB').innerHTML=`<p class="hd2">${s.name}의 종목 선별 기준 (미국)</p><ol class="crit">${c.map(x=>`<li>${x}</li>`).join('')}</ol><div class="wait"><b>준비 중이에요</b>이 기준을 통과한 미국 종목 목록이 여기 나오고, 원하는 것만 골라 대결에 넣을 수 있어요. 재무는 SEC EDGAR(2009년~) 데이터로 연결할 예정이에요.</div>`};
-const setTab=t=>{tab=t;[...$('seg').children].forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));const en=t!=='stk';$('shOk').disabled=!en;$('shOk').style.opacity=en?1:.4;$('shE').textContent='';body()};
-function openSheet(id){cur=STRATS.find(s=>s.id===id);const t=tune[id],ind=t&&isInd(t);
-  draft=[...(t&&!ind?t:cur.def)];
-  draftI=ind?t.filter(k=>k.startsWith('i:')):(IND?SCR[id](ys).filter(o=>o.pass).map(o=>'i:'+o.k):[]);
-  $('shT').textContent=cur.name+' 세부 조정';$('shS').textContent='기본은 대표 규칙을 따라요. 후보 중에서 직접 고르면 같은 원칙으로 고른 것만 굴려요.';$('sh').classList.add('on');setTab(ind?'ind':'asset')}
+
+// ===== 세부 조정 시트: 전략 구성 / 위험 관리 / 기업 리스트 =====
+let cur=null,tab='mix',dr=null;
+const clone=c=>JSON.parse(JSON.stringify(c));
+const firstTxt=k=>{if(!Q||!Q.first[k]||Q.first[k]===Q.start)return'';const f=Q.first[k];return ` · ${f.slice(0,4)}년 ${+f.slice(4)}월부터`};
+const chipRow=(name,opts,val)=>`<div class="chips" data-f="${name}">${opts.map(([v,t])=>`<button class="chip" data-v="${v}" aria-pressed="${String(v)===String(val)}">${t}</button>`).join('')}</div>`;
+const tgl=(name,v,t,sub)=>`<div class="optr"><span style="flex:1"><b>${t}</b>${sub?`<p>${sub}</p>`:''}</span><button class="tg" data-t="${name}" aria-pressed="${!!v}" aria-label="${t}"></button></div>`;
+const sumW=()=>Object.values(dr.w).reduce((a,b)=>a+(+b||0),0);
+const body=()=>{
+  if(tab==='mix'){$('shB').innerHTML=`<details class="more"><summary>지표 읽는 법 (PER·PBR·ROE·EPS·BPS)</summary><div>EPS는 주당순이익, BPS는 주당순자산이에요. PER = 주가 ÷ EPS로 낮을수록 이익 대비 싸고, PBR = 주가 ÷ BPS로 낮을수록 장부가 대비 싸요. ROE = 순이익 ÷ 자기자본(= EPS ÷ BPS)으로 높을수록 돈을 잘 벌어요. 여기서 고ROE 신호는 영업이익 ÷ 자기자본 기준이에요. 모멘텀은 최근 12개월 동안 많이 오른 주식이에요. 각 신호는 미국 상장 주식 전체를 그 지표로 줄 세워 상위·하위 20%(모멘텀은 10%)를 묶은 포트폴리오예요.</div></details>
+    <p class="hd2" id="wsum"></p>`+KEYS.map(k=>`<div class="sl"><div class="slh"><b>${LBL[k]}</b><output id="o-${k}">${dr.w[k]||0}</output></div><p>${esc(Q?(Q.desc[k]||ADESC[k]):ADESC[k]||'')}${firstTxt(k)}</p><input type="range" min="0" max="100" step="5" value="${dr.w[k]||0}" data-k="${k}" aria-label="${LBL[k]} 비중"></div>`).join('')+`<p class="note">비중 합계가 100이 아니어도 비율대로 맞춰요. 신호 데이터가 시작되기 전 기간은 미국 주식 전체로 대신 계산해요.</p>`;updSum();return}
+  if(tab==='risk'){const f=dr.fear||{},t=dr.trend||{},s=dr.stop||{},v=dr.val||{};
+    $('shB').innerHTML=`<p class="hd2">리밸런싱 주기</p>${chipRow('rebal',[['M','매월'],['Q','분기'],['Y','매년']],dr.rebal)}
+    ${tgl('fear',f.on,'공포지수 규칙','1990년 이전은 VIX가 없어 실제 시장 변동성(연율 %)으로 대신해요. 평소 VIX보다 조금 낮게 나와요.')}
+    ${f.on?`<p class="hd2">공포지수가 이 이상이면</p>${chipRow('fth',[[20,'20'],[25,'25'],[30,'30'],[35,'35'],[40,'40']],f.th)}<p class="hd2">그때</p>${chipRow('fmode',[['cut','주식 줄이기'],['greedy','현금까지 더 사기']],f.mode)}${f.mode==='cut'?`<p class="hd2">주식 비중을 지금의</p>${chipRow('flvl',[[0,'0%'],[25,'25%'],[50,'50%'],[75,'75%']],f.lvl)}`:''}`:''}
+    ${tgl('trend',t.on,'하락 추세면 현금','시장 지수가 최근 10개월 평균보다 낮으면 전부 현금으로 피해요.')}
+    ${tgl('stop',s.on,'손절','한 달에 이만큼 잃으면 다음 달은 현금으로 쉬어요.')}
+    ${s.on?chipRow('sth',[[5,'-5%'],[8,'-8%'],[10,'-10%'],[15,'-15%']],s.th):''}
+    ${tgl('val',v.on,'시장 가격 따라 주식 비중 조절','그레이엄 방식: 직전 3년 시장이 50% 넘게 오르면 주식 25%, 손실이면 75%, 그 사이면 50%. 나머지는 국채예요.')}`;return}
+  drawCo()};
+const updSum=()=>{const s=sumW();$('wsum').textContent=s?`비중 합계 ${s} → 비율대로 나눠요`:'비중을 하나 이상 정해주세요';$('shOk').disabled=!s};
+const drawCo=()=>{const id=cur.id;
+  if(cur.mine){$('shB').innerHTML='<div class="wait">기업 리스트는 대가별 기준으로 제공돼요. 결과 화면에서 대가들의 기준에 맞는 기업을 볼 수 있어요.</div>';return}
+  if(!STOCKS){$('shB').innerHTML='<div class="wait"><b>기업 데이터를 준비 중이에요</b>SEC 공시 데이터를 연결하면 이 투자자 기준에 맞는 미국 기업이 여기 나와요.</div>';return}
+  $('shB').innerHTML=stkHtml(id)};
+const setTab=t=>{tab=t;[...$('seg').children].forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$('shOk').disabled=false;$('shE').textContent='';body()};
+function openSheet(id){cur=STRATS.find(s=>s.id===id);dr=clone(cfgOf(cur));['fear','trend','stop','val'].forEach(k=>{dr[k]=dr[k]||{on:false}});dr.fear.th=dr.fear.th||30;dr.fear.lvl=dr.fear.lvl??50;dr.fear.mode=dr.fear.mode||'cut';dr.stop.th=dr.stop.th||10;
+  $('shT').textContent=cur.name+' 세부 조정';$('shS').textContent=cur.mine?'신호 비중과 위험 관리 규칙을 정해서 나만의 전략을 만들어요.':'대가의 기본 규칙에서 비중과 규칙을 바꿔 볼 수 있어요.';$('sh').classList.add('on');setTab('mix')}
 const close=()=>$('sh').classList.remove('on');
 $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t)});
-$('shB').addEventListener('change',e=>{const k=e.target.value;if(k.startsWith('i:'))draftI=e.target.checked?[...draftI,k]:draftI.filter(x=>x!==k);else draft=e.target.checked?[...draft,k]:draft.filter(x=>x!==k);$('shE').textContent=''});
+$('shB').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;dr.w[k]=+e.target.value;$('o-'+k).textContent=e.target.value;updSum()});
+$('shB').addEventListener('click',e=>{const g=e.target.closest('.tg');if(g&&g.dataset.t){const k=g.dataset.t;dr[k].on=!dr[k].on;body();return}
+  const c=e.target.closest('.chip');if(!c)return;const f=c.parentElement.dataset.f,v=c.dataset.v;
+  if(f==='rebal')dr.rebal=v;else if(f==='fth')dr.fear.th=+v;else if(f==='fmode')dr.fear.mode=v;else if(f==='flvl')dr.fear.lvl=+v;else if(f==='sth')dr.stop.th=+v;body()});
 $('shR').addEventListener('click',()=>{delete tune[cur.id];close();drawInv()});
-$('shOk').addEventListener('click',()=>{
-  if(tab==='ind'){if(!draftI.length){$('shE').textContent='업종을 하나 이상 골라주세요.';return}tune[cur.id]=[...IND.keys.map(k=>'i:'+k).filter(k=>draftI.includes(k)),...PART[cur.id]];close();drawInv();return}
-  if(!draft.length){$('shE').textContent='자산을 하나 이상 골라주세요.';return}const order=cur.pool.map(p=>p[0]);tune[cur.id]=order.filter(k=>draft.includes(k));close();drawInv()});
-$('sh').addEventListener('click',e=>{if(e.target.id==='sh')close()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+$('shOk').addEventListener('click',()=>{if(!sumW()){$('shE').textContent='비중을 하나 이상 정해주세요.';return}
+  for(const k in dr.w)if(!dr.w[k])delete dr.w[k];tune[cur.id]=dr;close();drawInv()});
 
-
-// 시뮬레이션
-const simulate=()=>STRATS.filter(s=>on[s.id]).map(s=>{let v=amt,pk=amt,mdd=0,worst={r:1,y:0};const pts=[{y:ys-1,v,r:0,w:null}];
-  for(let y=ys;y<=ye;y++){const w=tune[s.id]&&s.c?s.c(y,tune[s.id]):s.w(y);let r=0;for(const k in w)r+=w[k]*(D[y][k]??0);v*=1+r;pk=Math.max(pk,v);mdd=Math.min(mdd,v/pk-1);if(r<worst.r)worst={r,y};pts.push({y,v,r,w})}
-  const n=ye-ys+1;return{s,pts,v,cagr:Math.pow(v/amt,1/n)-1,mdd,worst}});
-
+// ===== 3페이지: 레이스 =====
 let R=[],idx=0,timer=null,speed=1,playing=false;
 const ROWH=62;
+const simulate=()=>{FB=new Set();const i0=Math.max(0,iOf(ys,1)),i1=Math.min(Q.mkt.length-1,iOf(ye,12));
+  return STRATS.filter(s=>on[s.id]).map(s=>({s,...run(cfgOf(s),i0,i1,amt)}))};
 const frame=()=>{const n=R[0].pts.length-1,y=R[0].pts[idx].y;
   $('yNow').textContent=idx===0?ys+'년 시작':y+'년';
   $('yProg').textContent=idx===0?'원금 '+fmt(amt):idx+' / '+n+'년';
@@ -507,27 +519,9 @@ const frame=()=>{const n=R[0].pts.length-1,y=R[0].pts[idx].y;
     el.querySelector('.hold').textContent=p.w?hold(p.w):'';
     el.querySelector('.val').textContent=fmt(p.v);
     const c=el.querySelector('.chg');c.textContent=idx?pct(p.r):'';c.className='chg '+(p.r>0?'pos':p.r<0?'neg':'');
-    el.querySelector('.bar').style.width=Math.max(1.5,p.v/mx*100)+'%'});
-  drawChart()};
+    el.querySelector('.bar').style.width=Math.max(1.5,p.v/mx*100)+'%'})};
 
-const chart=$('chart');
-const drawChart=()=>{if(!R.length)return;const W=chart.clientWidth,H=chart.clientHeight,L=48,Rp=8,T=8,B=22,n=R[0].pts.length-1;
-  let lo=Infinity,hi=0;R.forEach(o=>o.pts.forEach(p=>{lo=Math.min(lo,p.v);hi=Math.max(hi,p.v)}));
-  const lg=hi/lo>20;$('scaleNote').textContent=lg?'금액 차이가 커서 세로축을 로그 눈금(같은 간격 = 같은 배수)으로 그렸어요.':'';
-  const f=v=>lg?Math.log(v):v,a=f(lo*(lg?1:.9)),b=f(hi);
-  const X=i=>L+(W-L-Rp)*(n?i/n:0),Yv=v=>T+(H-T-B)*(1-(f(v)-a)/((b-a)||1));
-  let g='';const tk=lg?(()=>{const t=[];for(let e=Math.floor(Math.log10(lo));e<=Math.ceil(Math.log10(hi));e++)[1,3].forEach(m=>{const v=m*10**e;if(v>=lo&&v<=hi)t.push(v)});return t.length>5?t.filter((_,i)=>i%2===0):t})():[0,.25,.5,.75,1].map(t=>lo*.9+(hi-lo*.9)*t);
-  tk.forEach(v=>{const yy=Yv(v);g+=`<line x1="${L}" x2="${W-Rp}" y1="${yy}" y2="${yy}" stroke="currentColor" opacity=".1"/><text x="${L-6}" y="${yy+4}" font-size="11" text-anchor="end" fill="currentColor" opacity=".55">${fmt(v).replace('원','')}</text>`});
-  const step=Math.max(1,Math.ceil(n/(W<420?4:7)));for(let i=0;i<=n;i+=step)g+=`<text x="${X(i)}" y="${H-4}" font-size="11" text-anchor="middle" fill="currentColor" opacity=".55">${R[0].pts[i].y+(i?0:1)}</text>`;
-  R.forEach(o=>{const pp=o.pts.slice(0,idx+1).map((p,i)=>X(i).toFixed(1)+','+Yv(p.v).toFixed(1)).join(' ');g+=`<polyline points="${pp}" fill="none" stroke="${o.s.color}" stroke-width="${o.s.base?1.6:2.4}" ${o.s.base?'stroke-dasharray="4 3"':''} stroke-linejoin="round"/>`;const p=o.pts[idx];g+=`<circle cx="${X(idx)}" cy="${Yv(p.v)}" r="3.5" fill="${o.s.color}"/>`});
-  chart.innerHTML=g};
-const ro=new ResizeObserver(drawChart);ro.observe(chart);
-
-const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const pp=r=>(r*100).toFixed(1)+'%';
 const mult=v=>{const m=v/amt;return m>=1?(m>=100?Math.round(m).toLocaleString('ko-KR'):m.toFixed(m>=10?1:2))+'배':pct(m-1)};
-
-// 3페이지: 끝나는 해 최종 금액
 const showFinal=()=>{const s=[...R].sort((a,b)=>b.v-a.v),w=s[0];
   $('finLead').textContent=`${ye}년 말, 1등은 ${w.s.name}`;
   $('finBig').textContent=`${fmt(amt)} → ${fmt(w.v)}`;
@@ -535,16 +529,32 @@ const showFinal=()=>{const s=[...R].sort((a,b)=>b.v-a.v),w=s[0];
   $('finList').innerHTML=s.map((o,i)=>`<li><span class="r">${i+1}</span><span class="dot" style="background:${o.s.color}"></span><span class="n">${o.s.name}${tune[o.s.id]?' (조정)':''}</span><span class="a">${fmt(o.v)}<span class="m ${o.v>=amt?'pos':'neg'}">원금의 ${mult(o.v)}</span></span></li>`).join('');
   $('final').classList.add('on')};
 
-// 4페이지: 그래프 + 성적표(연평균·MDD) + 기업 리스트
+// ===== 4페이지: 그래프 + 성적표 =====
+const chart=$('chart');
+const drawChart=()=>{if(!R.length||page!==4)return;const W=chart.clientWidth,H=chart.clientHeight,L=48,Rp=8,T=8,B=22,n=R[0].mv.length-1;if(!W)return;
+  let lo=Infinity,hi=0;R.forEach(o=>o.mv.forEach(v=>{lo=Math.min(lo,v);hi=Math.max(hi,v)}));
+  const lg=hi/lo>20;$('scaleNote').textContent=(lg?'금액 차이가 커서 세로축을 로그 눈금(같은 간격 = 같은 배수)으로 그렸어요. ':'')+'월말 금액 기준이에요.';
+  const f=v=>lg?Math.log(v):v,a=f(lo*(lg?1:.9)),b=f(hi);
+  const X=i=>L+(W-L-Rp)*(n?i/n:0),Yv=v=>T+(H-T-B)*(1-(f(v)-a)/((b-a)||1));
+  let g='';const tk=lg?(()=>{const t=[];for(let e=Math.floor(Math.log10(lo));e<=Math.ceil(Math.log10(hi));e++)[1,3].forEach(m=>{const v=m*10**e;if(v>=lo&&v<=hi)t.push(v)});return t.length>5?t.filter((_,i)=>i%2===0):t})():[0,.25,.5,.75,1].map(t=>lo*.9+(hi-lo*.9)*t);
+  tk.forEach(v=>{const yy=Yv(v);g+=`<line x1="${L}" x2="${W-Rp}" y1="${yy}" y2="${yy}" stroke="currentColor" opacity=".1"/><text x="${L-6}" y="${yy+4}" font-size="11" text-anchor="end" fill="currentColor" opacity=".55">${fmt(v).replace('원','')}</text>`});
+  const yrs=ye-ys+1,step=Math.max(1,Math.ceil(yrs/(W<420?4:7)));for(let k=0;k<yrs;k+=step)g+=`<text x="${X(k*12)}" y="${H-4}" font-size="11" text-anchor="middle" fill="currentColor" opacity=".55">${ys+k}</text>`;
+  const ev=Math.max(1,Math.floor(n/(W*1.5)));
+  R.forEach(o=>{const p=o.mv.map((v,i)=>i%ev&&i!==n?null:X(i).toFixed(1)+','+Yv(v).toFixed(1)).filter(Boolean).join(' ');g+=`<polyline points="${p}" fill="none" stroke="${o.s.color}" stroke-width="${o.s.base?1.4:2}" ${o.s.base?'stroke-dasharray="4 3"':''} stroke-linejoin="round"/>`});
+  chart.innerHTML=g};
+const ro=new ResizeObserver(drawChart);ro.observe(chart);
+
 const results=()=>{const byC=[...R].sort((a,b)=>b.cagr-a.cagr),w=byC[0],idxR=R.find(o=>o.s.id==='index');
   $('verdict').textContent=`연평균 수익률 1등은 ${w.s.name}, 해마다 평균 ${pct(w.cagr)}씩 불었어요.`;
-  $('tb').innerHTML=byC.map(o=>`<tr><td><span class="dot" style="background:${o.s.color}"></span>${o.s.name}${tune[o.s.id]?' (조정)':''}</td><td class="${o.cagr>=0?'pos':'neg'}">${pct(o.cagr)}</td><td class="neg">${pct(o.mdd)}</td></tr>`).join('');
+  $('tb').innerHTML=byC.map(o=>`<tr><td><span class="dot" style="background:${o.s.color}"></span>${o.s.name}${tune[o.s.id]?' (조정)':''}</td><td class="${o.cagr>=0?'pos':'neg'}">${pct(o.cagr)}</td><td class="neg">${pct(o.mdd)}</td><td>${o.sharpe.toFixed(2)}</td><td>${pp(o.win)}</td><td>${o.pl==null?'-':o.pl.toFixed(2)}</td><td>${o.s.base?'-':pp(o.turn)}</td></tr>`).join('');
   $('lgd').innerHTML=R.map(o=>`<span><span class="dot" style="background:${o.s.color}"></span>${o.s.name}</span>`).join('');
-  const safe=[...R].filter(o=>o.s.id!=='cash').sort((a,b)=>b.mdd-a.mdd)[0],ins=[];
-  if(safe)ins.push(`가장 덜 흔들린 건 ${safe.s.name}: 고점 대비 최대 ${pct(safe.mdd)}까지만 빠졌어요.`);
-  if(idxR){const beat=R.filter(o=>!o.s.base&&o.cagr>idxR.cagr).map(o=>o.s.name);ins.push(beat.length?`S&P 500을 그냥 들고 있는 것보다 연평균 수익률이 높았던 대가: ${beat.join(', ')}.`:'이 기간엔 어떤 대가도 S&P 500 그냥 보유의 연평균 수익률을 넘지 못했어요.')}
+  const ins=[],nb=R.filter(o=>o.s.id!=='cash');
+  const sh=[...nb].sort((a,b)=>b.sharpe-a.sharpe)[0];if(sh)ins.push(`위험 대비 성과(샤프지수)가 가장 좋은 건 ${sh.s.name}: ${sh.sharpe.toFixed(2)}예요.`);
+  const safe=[...nb].sort((a,b)=>b.mdd-a.mdd)[0];if(safe)ins.push(`가장 덜 흔들린 건 ${safe.s.name}: 고점 대비 최대 ${pct(safe.mdd)}까지만 빠졌어요.`);
+  if(idxR){const beat=R.filter(o=>!o.s.base&&o.cagr>idxR.cagr).map(o=>o.s.name);ins.push(beat.length?`미국 주식 전체를 그냥 들고 있는 것보다 연평균 수익률이 높았던 전략: ${beat.join(', ')}.`:'이 기간엔 어떤 전략도 미국 주식 전체 보유의 연평균 수익률을 넘지 못했어요.')}
+  if(FB.size)ins.push('데이터가 시작되기 전 기간은 미국 주식 전체로 대신 계산한 신호: '+[...FB].map(k=>`${LBL[k]}(${Q.first[k].slice(0,4)}년 ${+Q.first[k].slice(4)}월부터)`).join(', ')+'.');
   $('ins').innerHTML=ins.map(t=>`<li>${t}</li>`).join('');
-  stkTab=R.find(o=>!o.s.base)?.s.id||'buffett';drawStk()};
+  stkTab=(R.find(o=>!o.s.base&&!o.s.mine)||{s:{id:'buffett'}}).s.id;drawStk()};
 
 // 기업 리스트 (SEC EDGAR, data/stocks.json)
 let STOCKS=null,stkTab='buffett';
@@ -552,18 +562,18 @@ const MET={buffett:x=>`5년 평균 ROE ${pp(x.roe5)} · 영업이익률 ${pp(x.o
  graham:x=>`근사 PER ${x.per.toFixed(1)} · 근사 PBR ${x.pbr.toFixed(2)} · 유동비율 ${x.cr.toFixed(1)}`,
  lynch:x=>`EPS 성장 연 ${pp(x.gr)} · 근사 PER ${x.per.toFixed(1)} · 근사 PEG ${x.peg.toFixed(2)}`,
  oneil:x=>`EPS 3년 연평균 ${pp(x.gr3)} · ROE ${pp(x.roe)}`};
-const drawStk=()=>{const ids=STRATS.filter(s=>!s.base).map(s=>s.id);
-  $('stabs').innerHTML=ids.map(id=>`<button class="chip" data-id="${id}" aria-pressed="${id===stkTab}">${STRATS.find(s=>s.id===id).name}</button>`).join('');
-  $('stkCard').hidden=!STOCKS;if(!STOCKS)return;
-  if(STOCKS.nolist[stkTab]){$('stkBody').innerHTML=`<div class="wait">${esc(STOCKS.nolist[stkTab])}</div>`;return}
-  const L=STOCKS.lists[stkTab],c=STOCKS.criteria[stkTab];
-  $('stkBody').innerHTML=`<details class="more"><summary>선별 기준 보기</summary><ol class="crit">${c.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details>`+
-   (L.count?`<p class="hd2">${STOCKS.asof}년 회계연도 기준 ${L.count}곳 통과${L.count>L.items.length?` · 상위 ${L.items.length}곳`:''}</p>`+L.items.map(x=>`<div class="co"><b><span class="tk">${esc(x.t)}</span>${esc(x.n)}</b><p>${esc(MET[stkTab](x))}</p></div>`).join(''):`<div class="wait">이 기준을 모두 통과한 기업이 없어요.</div>`)+
+const stkHtml=id=>{if(STOCKS.nolist[id])return`<div class="wait">${esc(STOCKS.nolist[id])}</div>`;
+  const L=STOCKS.lists[id],c=STOCKS.criteria[id];
+  return`<details class="more"><summary>선별 기준 보기</summary><ol class="crit">${c.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details>`+
+   (L.count?`<p class="hd2">${STOCKS.asof}년 회계연도 기준 ${L.count}곳 통과${L.count>L.items.length?` · 상위 ${L.items.length}곳`:''}</p>`+L.items.map(x=>`<div class="co"><b><span class="tk">${esc(x.t)}</span>${esc(x.n)}</b><p>${esc(MET[id](x))}</p></div>`).join(''):`<div class="wait">이 기준을 모두 통과한 기업이 없어요.</div>`)+
    `<p class="note">PER·PBR은 주가 대신 공시의 유동주식 시가로 계산한 근사치예요. 지금 상장된 NYSE·Nasdaq 기업만 대상이에요. 매수 추천이 아닌 교육용 예시예요. 출처: SEC EDGAR (${esc(STOCKS.retrieved)} 수집)</p>`};
+const drawStk=()=>{$('stkCard').hidden=!STOCKS;if(!STOCKS)return;const ids=STRATS.filter(s=>!s.base&&!s.mine).map(s=>s.id);
+  $('stabs').innerHTML=ids.map(id=>`<button class="chip" data-id="${id}" aria-pressed="${id===stkTab}">${STRATS.find(s=>s.id===id).name}</button>`).join('');
+  $('stkBody').innerHTML=stkHtml(stkTab)};
 $('stabs').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;stkTab=b.dataset.id;drawStk()});
 fetch('data/stocks.json').then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{STOCKS=j;if(page===4)drawStk()}).catch(()=>{STOCKS=null});
 
-// 레이스
+// 레이스 진행
 const done=()=>idx>=R[0].pts.length-1;
 const stop=()=>{clearInterval(timer);timer=null;playing=false;$('bPlay').textContent=done()?'다시 보기':'계속 재생';setCta()};
 const finish=()=>{stop();showFinal();setCta();setTimeout(()=>$('final').scrollIntoView({behavior:'smooth',block:'start'}),150)};
@@ -572,18 +582,18 @@ const play=()=>{if(done()){idx=0;$('final').classList.remove('on')}clearInterval
 $('bPlay').addEventListener('click',()=>playing?stop():play());
 $('bSpeed').addEventListener('click',()=>{speed=speed===1?2:speed===2?4:1;$('bSpeed').textContent='속도 '+speed+'배';if(playing)play()});
 
-// 페이지 이동: 1 시점 → 2 출전 → 3 레이스·최종 금액 → 4 그래프·성적표
+// ===== 페이지 이동: 1 시점 → 2 출전 → 3 레이스·최종 금액 → 4 그래프·성적표 =====
 let page=1;
 const setCta=()=>{const g=$('go');g.disabled=false;
   if(page===1)g.textContent='다음';
-  else if(page===2){g.textContent='대결 시작';g.disabled=!STRATS.some(s=>on[s.id])}
+  else if(page===2){g.textContent=Q?'대결 시작':'데이터 불러오는 중…';g.disabled=!Q||!STRATS.some(s=>on[s.id])}
   else if(page===3)g.textContent=R.length&&done()?'그래프와 성적표 보기':'결과 바로 보기';
   else g.textContent='처음부터 다시 하기'};
 const go=n=>{if(page===3&&n!==3)stop();page=n;
   document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id==='p'+n));
   $('pback').hidden=n===1;window.scrollTo(0,0);
-  if(n===2)$('p2sub').textContent=`${ys}~${ye}년, ${fmt(amt)}으로 대결해요. 세부 조정에서 투자자 기준에 맞는 자산이나 업종을 골라 넣을 수 있어요.`;
-  if(n===4){results();drawChart()}
+  if(n===2)$('p2sub').textContent=`${ys}~${ye}년, ${fmt(amt)}으로 대결해요. 세부 조정에서 PER·PBR·ROE·모멘텀 비중과 공포지수·손절 규칙을 바꿀 수 있어요.`;
+  if(n===4){results();requestAnimationFrame(drawChart)}
   setCta()};
 const start=()=>{R=simulate();idx=0;$('board').innerHTML='';$('final').classList.remove('on');go(3);speed=ye-ys>40?4:1;$('bSpeed').textContent='속도 '+speed+'배';play()};
 $('go').addEventListener('click',()=>{
@@ -594,6 +604,7 @@ $('go').addEventListener('click',()=>{
 $('pback').addEventListener('click',()=>window.mfNav.back());
 // 토스 미니앱의 뒤로가기도 이 함수를 써요: 처리했으면 true, 첫 화면이면 false(앱 종료)
 window.mfNav={back:()=>{if($('sh').classList.contains('on')){close();return true}if(page>1){go(page-1);return true}return false}};
+fetch('data/quant.json').then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{Q=j;buildMI();setCta()}).catch(()=>{$('p2sub').textContent='데이터를 불러오지 못했어요. 잠시 후 다시 열어주세요.'});
 setCta();window.mfReady=true;
 }
 

@@ -22,6 +22,9 @@ jobs:
           python tests/test_edgar.py
       - name: 데이터 받기
         run: python pipeline/kenfrench.py
+      - name: 공포지수 (FRED VIX)
+        continue-on-error: true
+        run: python pipeline/fred.py
       - name: 앱용 데이터 만들기
         run: python pipeline/build_app_data.py
       - name: SEC 접속 확인

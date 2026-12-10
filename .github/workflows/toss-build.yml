@@ -20,6 +20,8 @@ jobs:
         with:
           node-version: "24"
       - run: npm install --no-audit --no-fund
+      - name: SDK 버전 확인 (콘솔은 3.1.x 이상만 받음)
+        run: node -e "const v=JSON.parse(require('fs').readFileSync('node_modules/@apps-in-toss/web-framework/package.json','utf8')).version;console.log('web-framework',v);const [a,b]=v.split('.').map(Number);if(a<3||(a===3&&b<1)){console.error('SDK 3.1 미만');process.exit(1)}"
       - run: npm run build
       - name: 번들 위치
         run: find . -name "*.ait" -not -path "./node_modules/*" -exec ls -la {} \;
