@@ -17,9 +17,15 @@
 
 ## 파이프라인
 
-- `pipeline/kenfrench.py` — Ken French 업종·스타일 포트폴리오의 연간 수익률을 받아 `data/kenfrench/`에 저장
+- `pipeline/kenfrench.py` — Ken French 업종·스타일 포트폴리오의 연간 수익률(과 업종 장부가/시가)을 받아 `data/kenfrench/`에 저장
+- `pipeline/build_app_data.py` — 웹 앱용 작은 파일 `web/data/ind12.json` 생성
 - `.github/workflows/data.yml` — 매월 5일 자동 실행, 바뀐 데이터만 커밋. Actions 탭에서 수동 실행도 가능
+- `.github/workflows/pages.yml` — `web/`을 GitHub Pages로 배포 (web 변경 시, 데이터 갱신 후 자동)
 - `tests/test_kenfrench.py` — 네트워크 없이 파서 검사
+
+## 웹 앱
+
+`web/index.html` 한 파일 + `web/data/`. 세부 조정에서 자산군(1928~) 또는 업종(Ken French 12개, 1927~)을 투자자 기준으로 선별해 고를 수 있다. 종목 탭은 준비 중.
 
 ## 원칙
 
