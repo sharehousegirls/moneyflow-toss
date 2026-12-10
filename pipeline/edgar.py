@@ -21,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DST = ROOT / "web" / "data" / "stocks.json"
-UA = os.environ.get("SEC_CONTACT") or "moneyflow-toss github.com/sharehousegirls/moneyflow-toss"
+UA = os.environ.get("SEC_CONTACT") or "moneyflow-toss sharehousegirls@users.noreply.github.com"
 FRAMES = "https://data.sec.gov/api/xbrl/frames/{tax}/{tag}/{unit}/{period}.json"
 TICKERS = "https://www.sec.gov/files/company_tickers_exchange.json"
 EXCHANGES = {"NYSE", "Nasdaq"}
