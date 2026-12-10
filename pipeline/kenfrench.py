@@ -39,7 +39,8 @@ def parse_csv(text: str) -> dict:
     """Ken French CSV 텍스트에서 '연간' 구간만 뽑는다.
 
     파일은 [제목줄] → [,헤더,...] → [연도/연월, 값, ...] 묶음이 여러 개 이어진 형태다.
-    연도가 4자리인 행만 연간 데이터로 보고, 값은 % 단위라 100으로 나눈다.
+    연도가 4자리인 행만 연간 데이터로 본다. 수익률은 % 단위라 100으로 나누고,
+    'BE / ME'처럼 비율인 구간(제목에 BE가 들어감)은 그대로 둔다.
     반환: {제목: {"columns": [...], "years": {"1927": [0.01, ...]}}}
     """
     sections: dict = {}
@@ -53,11 +54,12 @@ def parse_csv(text: str) -> dict:
         if re.fullmatch(r"\d{4}|\d{6}", first):
             if header is None or len(first) != 4:
                 continue  # 월별 행은 건너뜀
+            scale = 1 if re.search(r"\bBE\b", title) else 100
             vals = []
             for c in cells[1 : len(header) + 1]:
                 try:
                     v = float(c)
-                    vals.append(None if v in MISSING else round(v / 100, 6))
+                    vals.append(None if v in MISSING else round(v / scale, 6))
                 except ValueError:
                     vals.append(None)
             sec = sections.setdefault(title or "Annual", {"columns": header, "years": {}})

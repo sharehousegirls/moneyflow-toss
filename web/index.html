@@ -189,7 +189,7 @@ td:first-child{font-weight:700}
 .cta button:disabled{opacity:.4}
 </style>
 <footer class="foot">
-  데이터: Aswath Damodaran(NYU) 미국 자산 연간 총수익률 1928–2025 — S&amp;P 500(배당 포함), 소형주, 3개월 국채(현금), 10년 국채, 부동산, 금. 달러 기준 명목 수익률이며 세금·수수료·환율·물가는 반영하지 않았어요. 투자자 규칙은 각자의 공개된 원칙을 연 1회 리밸런싱 규칙으로 단순하게 옮긴 해석이고, 실제 운용 성과와는 달라요. 투자 권유가 아니에요. <a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html">원본 데이터</a>
+  데이터: Aswath Damodaran(NYU) 미국 자산 연간 총수익률 1928–2025 — S&amp;P 500(배당 포함), 소형주, 3개월 국채(현금), 10년 국채, 부동산, 금. 달러 기준 명목 수익률이며 세금·수수료·환율·물가는 반영하지 않았어요. 투자자 규칙은 각자의 공개된 원칙을 연 1회 리밸런싱 규칙으로 단순하게 옮긴 해석이고, 실제 운용 성과와는 달라요. 업종 데이터는 Kenneth R. French Data Library의 12개 업종 포트폴리오(시가총액가중)예요. 투자 권유가 아니에요. <a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html">원본 데이터</a>
 </footer>
 </div>
 <div class="cta"><button id="go">대결 시작하기</button></div>
@@ -302,8 +302,28 @@ const ASSET_FULL={sp:'미국 대형주 (S&P 500)',sm:'미국 소형주',bill:'�
 const prev=(y,k,n=1)=>D[y-n]?D[y-n][k]:null;
 const eq=(ks,t)=>{const o={};ks.forEach(k=>o[k]=(o[k]||0)+t/ks.length);return o};
 const mix=(...ps)=>{const o={};ps.forEach(p=>{for(const k in p)o[k]=(o[k]||0)+p[k]});return o};
-const RISKY=['sp','sm','re','gold'],SAFE=['bill','bond'],STK=['sp','sm'];
-const pick=(sel,g)=>sel.filter(k=>g.includes(k));
+const STK=k=>k==='sp'||k==='sm'||k.startsWith('i:'),RISKY=k=>STK(k)||k==='re'||k==='gold',SAFE=k=>k==='bill'||k==='bond';
+const pick=(sel,g)=>sel.filter(typeof g==='function'?g:k=>g.includes(k));
+// 업종 데이터 (Ken French 12개 업종) — data/ind12.json을 불러와 D[y]['i:업종']에 넣음
+let IND=null;
+const name=k=>ASSET[k]||(IND&&IND.names[k.slice(2)])||k;
+const indVal=(tbl,y,k)=>{const r=IND&&IND[tbl][y];if(!r)return null;const v=r[IND.keys.indexOf(k)];return v==null?null:v};
+const hist=(k,y0,n)=>{const r=[];for(let y=y0-n;y<y0;y++){const v=D[y]&&D[y]['i:'+k];if(v!=null)r.push(v)}return r};
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length,sdv=a=>{const m=mean(a);return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/Math.max(1,a.length-1))};
+const geo=a=>Math.pow(a.reduce((x,y)=>x*(1+y),1),1/a.length)-1;
+const rankBy=(arr,f)=>{const s=[...arr].sort((a,b)=>f(b)-f(a));return k=>s.indexOf(k)+1};
+// 투자자별 업종 선별: y0년 시작 기준, y0-1년까지의 데이터만 사용. 반환 [{k,pass,why}]
+const SCR={
+ buffett:y0=>{const ks=IND.keys,sc=k=>{const h=hist(k,y0,10);return h.length<2?-9:mean(h)/sdv(h)},rk=rankBy(ks,sc);return ks.map(k=>{const h=hist(k,y0,10);return{k,pass:rk(k)<=6,why:h.length<2?'직전 데이터가 부족해 기본 순서로 선별':`10년 평균 ${pct(mean(h))}, 변동성 ${pct(sdv(h)).replace('+','')} · 꾸준함 ${rk(k)}위`}})},
+ graham:y0=>{const ks=IND.keys,b=k=>indVal('beme',y0-1,k)??-9,rk=rankBy(ks,b);return ks.map(k=>({k,pass:rk(k)<=5,why:`장부가/시가 ${b(k).toFixed(2)} (높을수록 쌈) · ${rk(k)}위`}))},
+ lynch:y0=>{const ks=IND.keys,g=k=>{const h=hist(k,y0,5);return h.length?geo(h):-9},b=k=>indVal('beme',y0-1,k)??0,rk=rankBy(ks,g),med=[...ks.map(b)].sort((x,y)=>x-y)[6];return ks.map(k=>({k,pass:rk(k)<=6&&b(k)>=med*0.8,why:`5년 연평균 ${pct(g(k))} (${rk(k)}위), 장부가/시가 ${b(k).toFixed(2)}`}))},
+ dalio:y0=>IND.keys.map(k=>({k,pass:true,why:`10년 변동성 ${pct(sdv(hist(k,y0,10))).replace('+','')} → 변동성이 클수록 비중 작게`})),
+ livermore:y0=>{const ks=IND.keys,p=k=>D[y0-1]?D[y0-1]['i:'+k]:-9,rk=rankBy(ks,p);return ks.map(k=>({k,pass:p(k)>0&&rk(k)<=4,why:`직전 해 ${pct(p(k))} · ${rk(k)}위`}))},
+ oneil:y0=>{const ks=IND.keys,p=k=>D[y0-1]?D[y0-1]['i:'+k]:-9,rk=rankBy(ks,p);return ks.map(k=>({k,pass:rk(k)<=3,why:`직전 해 ${pct(p(k))} · ${rk(k)}위`}))}
+};
+// 업종 모드에서 원칙상 함께 들고 가는 안전 자산
+const PART={buffett:['bill'],graham:['bond'],dalio:['bond','gold'],lynch:[],livermore:[],oneil:[]};
+const PART_TXT={buffett:'현금 10% (폭락 다음 해엔 0%)',graham:'국채 25~75% (시장 가격에 따라)',dalio:'국채·금도 위험 균형에 포함',lynch:'',livermore:'추세가 꺾이면 현금으로 대피',oneil:'시장이 하락장이면 현금으로 대피'};
 // 직전 최대 10년 변동성 (금처럼 고정가격 시기는 최소 5%로 바닥 처리)
 const vol=(y,k)=>{const r=[];for(let i=1;i<=10&&D[y-i];i++)r.push(D[y-i][k]);if(r.length<3)return .15;const m=r.reduce((a,b)=>a+b)/r.length;return Math.max(.05,Math.sqrt(r.reduce((a,b)=>a+(b-m)**2,0)/(r.length-1)))};
 
@@ -319,7 +339,7 @@ const STRATS=[
   def:['sp','bill'],
   w:y=>prev(y,'sp')<-0.15?{sp:1}:{sp:.9,bill:.1},
   c:(y,s)=>{const a=pick(s,RISKY),d=pick(s,SAFE);if(!a.length)return eq(d,1);if(!d.length||prev(y,'sp')<-0.15)return eq(a,1);return mix(eq(a,.9),eq(d,.1))},
-  crit:{ind:['10년 평균 ROE 15% 이상','부채비율(부채/자본) 0.5 이하','영업이익률이 높고 안정적 (경제적 해자)','PER이 시장 평균 수준 이하'],
+  crit:{ind:['꾸준함: 직전 10년 평균 수익 ÷ 변동성 상위 6개 업종 (해자 있는 사업은 실적이 안정적이라는 원칙의 대용)'],
         stk:['10년 평균 ROE 15% 이상','부채/자본 0.5 이하','최근 10년 중 이익 감소가 2번 이하','영업이익률 업종 상위 30%','PER 25 이하 (좋은 기업을 적당한 가격에)']}},
  {id:'graham',name:'벤저민 그레이엄',ini:'그',tag:'가치투자',color:'#00a6a6',
   rule:'주식·채권 50:50이 기본, 시장이 비싸면 주식 25%, 싸면 75%',
@@ -329,7 +349,7 @@ const STRATS=[
   def:['sp','bond'],
   w:y=>{const s=gStock(y);return{sp:s,bond:1-s}},
   c:(y,s)=>{const st=pick(s,STK),b=pick(s,['bond','bill']);if(!st.length)return eq(b,1);if(!b.length)return eq(st,1);const k=gStock(y);return mix(eq(st,k),eq(b,1-k))},
-  crit:{ind:['업종 평균 PER 15 이하','업종 평균 PBR 1.5 이하','부채비율 낮은 업종'],
+  crit:{ind:['장부가 대비 시가가 가장 싼 상위 5개 업종 (안전마진 원칙)'],
         stk:['PER 15 이하','PER × PBR 22.5 이하','유동비율 2 이상','최근 10년 연속 흑자','배당을 끊지 않고 지급','매출 규모가 큰 기업']}},
  {id:'lynch',name:'피터 린치',ini:'린',tag:'성장주',color:'#f59f00',
   rule:'시장 타이밍은 하지 않고 항상 주식 100%, 그중 절반은 작은 성장주',
@@ -339,7 +359,7 @@ const STRATS=[
   def:['sp','sm'],
   w:()=>({sp:.5,sm:.5}),
   c:(y,s)=>eq(s,1),
-  crit:{ind:['이익 성장률이 높은 업종','업종 평균 PEG 1 이하'],
+  crit:{ind:['직전 5년 성장 상위 6개 중, 가격이 지나치게 비싸지 않은 업종 (적정 가격의 성장 원칙)'],
         stk:['PEG(PER ÷ 이익성장률) 1 이하','EPS 연 성장률 15~30%','부채/자본 0.35 이하','재고 증가율이 매출 증가율보다 낮음']}},
  {id:'dalio',name:'레이 달리오',ini:'달',tag:'자산배분',color:'#7b61ff',
   rule:'올웨더: 주식 30%, 국채 55%, 금 7.5%, 실물자산 7.5%',
@@ -349,7 +369,7 @@ const STRATS=[
   def:['sp','bond','gold','re'],
   w:()=>({sp:.3,bond:.55,gold:.075,re:.075}),
   c:(y,s)=>{const iv=s.map(k=>1/vol(y,k)),t=iv.reduce((a,b)=>a+b,0),o={};s.forEach((k,i)=>o[k]=iv[i]/t);return o},
-  crit:{ind:['경기민감·방어·실물 업종에 고르게 분산','업종별 위험(변동성)이 같아지도록 비중 조절'],
+  crit:{ind:['12개 업종 모두 후보, 고른 업종의 위험(변동성)이 같아지도록 비중 조절'],
         stk:['개별 종목 선택보다 자산 분산이 핵심이라 종목 단위는 해당 없음 — 자산군·업종 탭을 쓰세요']}},
  {id:'livermore',name:'제시 리버모어',ini:'리',tag:'추세추종',color:'#f04452',
   rule:'시장이 오르는 중이면 주식 100%, 꺾였으면 전부 현금',
@@ -359,7 +379,7 @@ const STRATS=[
   fix:'bill',def:['sp'],
   w:y=>prev(y,'sp')>0?{sp:1}:{bill:1},
   c:(y,s)=>{const up=s.filter(k=>prev(y,k)>0);return up.length?eq(up,1):{bill:1}},
-  crit:{ind:['업종 지수가 200일 이동평균 위','최근 6개월 수익률 상위 업종'],
+  crit:{ind:['직전 해 상승한 업종 중 수익률 상위 4개 (오르는 쪽에 올라타기)'],
         stk:['주가가 52주 신고가의 5% 이내','주가가 200일 이동평균 위','업종 안에서 수익률 1~2위 주도주','손실 10%에서 손절 (매도 규칙)']}},
  {id:'oneil',name:'윌리엄 오닐',ini:'오',tag:'추세추종',color:'#e8590c',
   rule:'시장이 상승장일 때만, 가장 강했던 쪽(대형주·소형주)에 100%',
@@ -369,7 +389,7 @@ const STRATS=[
   fix:'bill',def:['sp','sm'],
   w:y=>prev(y,'sp')<=0?{bill:1}:(prev(y,'sm')>prev(y,'sp')?{sm:1}:{sp:1}),
   c:(y,s)=>{if(prev(y,'sp')<=0)return{bill:1};const b=[...s].sort((a,c)=>prev(y,c)-prev(y,a))[0];return{[b]:1}},
-  crit:{ind:['상대강도 상위 업종 (최근 6~12개월)','업종 내 신고가 종목이 많은 업종'],
+  crit:{ind:['직전 해 수익률 상위 3개 주도 업종 (시장이 하락장이면 현금)'],
         stk:['최근 분기 EPS 25% 이상 증가','최근 3년 연간 EPS 25% 이상 증가','52주 신고가의 15% 이내','상대강도 상위 20%','기관 보유 증가 (데이터 확보 여부 확인 필요)','손실 7~8%에서 손절 (매도 규칙)']}},
  {id:'index',name:'S&P 500 그냥 보유',ini:'S',tag:'기준선',color:'#8b95a1',base:1,
   rule:'아무것도 안 하고 미국 대표지수를 계속 들고 있기',detail:'대가들이 정말 시장을 이겼는지 비교하는 기준이에요.',w:()=>({sp:1})},
@@ -378,7 +398,8 @@ const STRATS=[
 ];
 function gStock(y){const a=prev(y,'sp',1),b=prev(y,'sp',2),c=prev(y,'sp',3);if(c===null)return .5;const m=(1+a)*(1+b)*(1+c)-1;return m>.5?.25:m<0?.75:.5}
 const on={};STRATS.forEach(s=>on[s.id]=s.id!=='cash');
-const tune={}; // id -> 고른 자산 배열 (없으면 기본 규칙)
+const tune={}; // id -> 고른 자산·업종 키 배열 (없으면 기본 규칙). 업종 키는 'i:BusEq' 형태
+const isInd=a=>a.some(k=>k.startsWith('i:'));
 
 const EV={1929:'검은 목요일, 대공황 시작',1931:'대공황 최악의 해',1933:'뉴딜 정책, 반등 시작',1937:'경기 재침체',1941:'진주만 공습, 미국 참전',1945:'2차 세계대전 종전',1954:'전후 대호황',1958:'아이젠하워 호황',1966:'인플레이션의 시작',1971:'닉슨 쇼크, 금 태환 정지',1973:'1차 오일쇼크',1974:'스태그플레이션, 주가 폭락',1979:'2차 오일쇼크, 금값 폭등',1981:'볼커의 초고금리',1982:'금리 인하, 대세 상승장 출발',1987:'블랙먼데이 하루 -22%',1990:'걸프전, 경기침체',1995:'인터넷 붐',1997:'아시아 외환위기',1999:'닷컴 버블 정점',2000:'닷컴 버블 붕괴',2001:'9·11 테러',2002:'엔론 회계부정, 약세장 3년째',2003:'이라크전, 반등',2008:'글로벌 금융위기',2009:'양적완화, 바닥 탈출',2011:'미국 신용등급 강등',2013:'금값 급락',2018:'미중 무역분쟁',2020:'코로나19 팬데믹',2021:'유동성 랠리',2022:'급격한 금리 인상',2023:'AI 랠리',2025:'금값 급등'};
 const SCEN=[{n:'대공황',a:1929,b:1949},{n:'오일쇼크',a:1970,b:1989},{n:'닷컴·금융위기',a:2000,b:2012},{n:'최근 10년',a:2016,b:2025},{n:'전체 97년',a:1929,b:2025}];
@@ -388,14 +409,14 @@ let ys=2000,ye=2012,amt=1e7;
 const $=id=>document.getElementById(id);
 const fmt=v=>{if(v>=1e12)return(v/1e12).toFixed(v>=1e13?0:1)+'조원';if(v>=1e8)return(v/1e8).toFixed(v>=1e10?0:1)+'억원';return Math.round(v/1e4).toLocaleString('ko-KR')+'만원'};
 const pct=(r,d=1)=>(r>0?'+':'')+(r*100).toFixed(d)+'%';
-const hold=w=>Object.entries(w).sort((a,b)=>b[1]-a[1]).map(([k,v])=>ASSET[k]+(v<1?' '+Math.round(v*1000)/10+'%':' 100%')).join(' · ');
+const hold=w=>Object.entries(w).sort((a,b)=>b[1]-a[1]).map(([k,v])=>name(k)+(v<1?' '+Math.round(v*1000)/10+'%':' 100%')).join(' · ');
 
 // 설정 UI
 const yOpts=(sel,from,to,cur)=>{sel.innerHTML='';for(let y=from;y<=to;y++){const o=document.createElement('option');o.value=y;o.textContent=y+'년';if(y===cur)o.selected=true;sel.appendChild(o)}};
 const drawYears=()=>{yOpts($('ys'),Y0,Y1,ys);yOpts($('ye'),Y0,Y1,ye)};
 const drawScen=()=>{$('scen').innerHTML=SCEN.map((s,i)=>`<button class="chip" data-i="${i}" aria-pressed="${s.a===ys&&s.b===ye}">${s.n}<small>${s.a}–${s.b}</small></button>`).join('')};
 const drawAmt=()=>{$('amts').innerHTML=AMT.map((a,i)=>`<button class="chip" data-i="${i}" aria-pressed="${a.v===amt}">${a.n}</button>`).join('')};
-const modeTxt=s=>s.base?'':tune[s.id]?`<div class="mode">세부 조정 · ${tune[s.id].map(k=>ASSET[k]).join(', ')}${s.fix?' + 현금 대피':''}</div>`:'<div class="mode d">기본 규칙으로 투자</div>';
+const modeTxt=s=>s.base?'':tune[s.id]?(isInd(tune[s.id])?`<div class="mode">세부 조정 · 업종 ${tune[s.id].filter(k=>k.startsWith('i:')).length}개: ${tune[s.id].filter(k=>k.startsWith('i:')).map(name).join(', ')}</div>`:`<div class="mode">세부 조정 · ${tune[s.id].map(name).join(', ')}${s.fix?' + 현금 대피':''}</div>`):'<div class="mode d">기본 규칙으로 투자</div>';
 const invRow=s=>`<div class="inv"><div class="av" style="background:${s.color}">${s.ini}</div><div><b>${s.name}</b><span class="tag">${s.tag}</span><p>${s.rule}</p>${modeTxt(s)}${s.base?'':`<button class="adj" data-adj="${s.id}">세부 조정</button>`}<details class="more"><summary>규칙 자세히</summary><div>${s.detail}</div></details></div><button class="tg" data-id="${s.id}" aria-pressed="${on[s.id]}" aria-label="${s.name} 출전"></button></div>`;
 const drawInv=()=>{$('invs').innerHTML=STRATS.filter(s=>!s.base).map(invRow).join('')+'<p class="grp">비교 기준선</p>'+STRATS.filter(s=>s.base).map(invRow).join('');$('go').disabled=!STRATS.some(s=>on[s.id])};
 $('scen').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const s=SCEN[b.dataset.i];ys=s.a;ye=s.b;drawScen();drawYears()});
@@ -404,26 +425,36 @@ $('ys').addEventListener('change',e=>{ys=+e.target.value;if(ye<ys){ye=ys;drawYea
 $('ye').addEventListener('change',e=>{ye=+e.target.value;if(ye<ys){ys=ye;drawYears()}drawScen()});
 $('invs').addEventListener('click',e=>{const j=e.target.closest('.adj');if(j){openSheet(j.dataset.adj);return}const b=e.target.closest('.tg');if(!b)return;on[b.dataset.id]=!on[b.dataset.id];drawInv()});
 drawYears();drawScen();drawAmt();drawInv();
+fetch('data/ind12.json').then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{IND=j;for(const y in j.ret){if(D[y])j.keys.forEach((k,i)=>{if(j.ret[y][i]!=null)D[y]['i:'+k]=j.ret[y][i]})}}).catch(()=>{IND=null});
 // 세부 조정 시트
-let cur=null,tab='asset',draft=[];
+let cur=null,tab='asset',draft=[],draftI=[];
 const optRow=(k,why,chk,dis,lock)=>`<label class="opt${dis?' x':''}"><input type="checkbox" value="${k}" ${chk?'checked':''} ${dis?'disabled':''}><span style="flex:1"><b>${ASSET_FULL[k]}</b><p>${why}</p></span>${lock?`<span class="lock">${lock}</span>`:''}</label>`;
+const indRow=(o,chk)=>`<label class="opt${o.pass?'':' x'}"><input type="checkbox" value="i:${o.k}" ${chk?'checked':''} ${o.pass?'':'disabled'}><span style="flex:1"><b>${IND.names[o.k]}</b><p>${IND.desc[o.k]}<br>${o.why}</p></span></label>`;
 const body=()=>{const s=cur;
   if(tab==='asset'){$('shB').innerHTML=`<p class="hd2">${s.name}의 기준을 통과한 자산</p>`+s.pool.map(([k,w])=>optRow(k,w,draft.includes(k))).join('')+(s.fix?`<p class="hd2">항상 포함</p>`+optRow(s.fix,'추세가 꺾이면 피신하는 대피처',1,1,'고정'):'')+(s.out.length?`<p class="hd2">이 투자자 기준에서 제외</p>`+s.out.map(([k,w])=>optRow(k,w,0,1)).join(''):'')+`<p class="note">후보와 제외 이유는 각 투자자의 공개된 원칙을 자산군에 옮긴 해석이에요.</p>`;return}
-  const c=s.crit[tab];$('shB').innerHTML=`<p class="hd2">${s.name}의 ${tab==='ind'?'업종':'종목'} 선별 기준 (미국)</p><ol class="crit">${c.map(x=>`<li>${x}</li>`).join('')}</ol><div class="wait"><b>데이터 연결 후 열려요</b>이 기준을 통과한 미국 ${tab==='ind'?'업종':'종목'} 목록이 여기 나오고, 원하는 것만 골라 대결에 넣을 수 있어요. 재무 데이터는 SEC EDGAR(2009년~), 주가는 무료 주가 API로 연결할 예정이에요.</div>`};
-const setTab=t=>{tab=t;[...$('seg').children].forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$('shOk').disabled=t!=='asset';$('shOk').style.opacity=t==='asset'?1:.4;$('shE').textContent='';body()};
-function openSheet(id){cur=STRATS.find(s=>s.id===id);draft=[...(tune[id]||cur.def)];$('shT').textContent=cur.name+' 세부 조정';$('shS').textContent='기본은 대표 규칙을 따라요. 후보 중에서 직접 고르면 같은 원칙으로 고른 자산만 굴려요.';$('sh').classList.add('on');setTab('asset')}
+  if(tab==='ind'){if(!IND){$('shB').innerHTML=`<div class="wait"><b>업종 데이터를 불러오지 못했어요</b>잠시 후 다시 열어주세요.</div>`;return}
+    const r=SCR[s.id](ys),ok=r.filter(o=>o.pass),no=r.filter(o=>!o.pass);
+    $('shB').innerHTML=`<p class="hd2">${ys}년 시작 기준 · ${ys-1}년까지 데이터로 선별한 미국 업종</p><ol class="crit">${s.crit.ind.map(x=>`<li>${x}</li>`).join('')}</ol><p class="hd2">기준 통과 (${ok.length}개)</p>`+ok.map(o=>indRow(o,draftI.includes('i:'+o.k))).join('')+(PART_TXT[s.id]?`<p class="note">함께 들어가는 자산: ${PART_TXT[s.id]}</p>`:'')+(no.length?`<p class="hd2">기준 밖 (${no.length}개)</p>`+no.map(o=>indRow(o,0)).join(''):'')+`<p class="note">업종 수익률·장부가/시가: Ken French Data Library 12개 업종. 선별 기준은 투자자 원칙을 업종 데이터로 옮긴 해석이에요.</p>`;return}
+  const c=s.crit.stk;$('shB').innerHTML=`<p class="hd2">${s.name}의 종목 선별 기준 (미국)</p><ol class="crit">${c.map(x=>`<li>${x}</li>`).join('')}</ol><div class="wait"><b>준비 중이에요</b>이 기준을 통과한 미국 종목 목록이 여기 나오고, 원하는 것만 골라 대결에 넣을 수 있어요. 재무는 SEC EDGAR(2009년~) 데이터로 연결할 예정이에요.</div>`};
+const setTab=t=>{tab=t;[...$('seg').children].forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));const en=t!=='stk';$('shOk').disabled=!en;$('shOk').style.opacity=en?1:.4;$('shE').textContent='';body()};
+function openSheet(id){cur=STRATS.find(s=>s.id===id);const t=tune[id],ind=t&&isInd(t);
+  draft=[...(t&&!ind?t:cur.def)];
+  draftI=ind?t.filter(k=>k.startsWith('i:')):(IND?SCR[id](ys).filter(o=>o.pass).map(o=>'i:'+o.k):[]);
+  $('shT').textContent=cur.name+' 세부 조정';$('shS').textContent='기본은 대표 규칙을 따라요. 후보 중에서 직접 고르면 같은 원칙으로 고른 것만 굴려요.';$('sh').classList.add('on');setTab(ind?'ind':'asset')}
 const close=()=>$('sh').classList.remove('on');
 $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t)});
-$('shB').addEventListener('change',e=>{const k=e.target.value;draft=e.target.checked?[...draft,k]:draft.filter(x=>x!==k);$('shE').textContent=''});
+$('shB').addEventListener('change',e=>{const k=e.target.value;if(k.startsWith('i:'))draftI=e.target.checked?[...draftI,k]:draftI.filter(x=>x!==k);else draft=e.target.checked?[...draft,k]:draft.filter(x=>x!==k);$('shE').textContent=''});
 $('shR').addEventListener('click',()=>{delete tune[cur.id];close();drawInv()});
-$('shOk').addEventListener('click',()=>{if(!draft.length){$('shE').textContent='자산을 하나 이상 골라주세요.';return}const order=cur.pool.map(p=>p[0]);tune[cur.id]=order.filter(k=>draft.includes(k));close();drawInv()});
+$('shOk').addEventListener('click',()=>{
+  if(tab==='ind'){if(!draftI.length){$('shE').textContent='업종을 하나 이상 골라주세요.';return}tune[cur.id]=[...IND.keys.map(k=>'i:'+k).filter(k=>draftI.includes(k)),...PART[cur.id]];close();drawInv();return}
+  if(!draft.length){$('shE').textContent='자산을 하나 이상 골라주세요.';return}const order=cur.pool.map(p=>p[0]);tune[cur.id]=order.filter(k=>draft.includes(k));close();drawInv()});
 $('sh').addEventListener('click',e=>{if(e.target.id==='sh')close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 
 
 // 시뮬레이션
 const simulate=()=>STRATS.filter(s=>on[s.id]).map(s=>{let v=amt,pk=amt,mdd=0,worst={r:1,y:0};const pts=[{y:ys-1,v,r:0,w:null}];
-  for(let y=ys;y<=ye;y++){const w=tune[s.id]&&s.c?s.c(y,tune[s.id]):s.w(y);let r=0;for(const k in w)r+=w[k]*D[y][k];v*=1+r;pk=Math.max(pk,v);mdd=Math.min(mdd,v/pk-1);if(r<worst.r)worst={r,y};pts.push({y,v,r,w})}
+  for(let y=ys;y<=ye;y++){const w=tune[s.id]&&s.c?s.c(y,tune[s.id]):s.w(y);let r=0;for(const k in w)r+=w[k]*(D[y][k]??0);v*=1+r;pk=Math.max(pk,v);mdd=Math.min(mdd,v/pk-1);if(r<worst.r)worst={r,y};pts.push({y,v,r,w})}
   const n=ye-ys+1;return{s,pts,v,cagr:Math.pow(v/amt,1/n)-1,mdd,worst}});
 
 let R=[],idx=0,timer=null,speed=1,playing=false;

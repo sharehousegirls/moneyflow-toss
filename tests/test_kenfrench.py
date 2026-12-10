@@ -26,6 +26,10 @@ It contains value- and equal-weighted returns for 12 industry portfolios.
   Average Equal Weighted Returns -- Annual
 ,NoDur,Durbl,Other
   1927,  20.00,   1.00,   2.00
+
+  Sum of BE / Sum of ME
+,NoDur,Durbl,Other
+  1926,   0.27,   0.13,   0.61
 """
 
 FACTORS = """This file was created by CMPT_ME_BEME_RETS using the 202510 CRSP database.
@@ -41,7 +45,8 @@ FACTORS = """This file was created by CMPT_ME_BEME_RETS using the 202510 CRSP da
 
 def test_annual_only():
     s = parse_csv(SAMPLE)
-    assert set(s) == {"Average Value Weighted Returns -- Annual", "Average Equal Weighted Returns -- Annual"}
+    assert set(s) == {"Average Value Weighted Returns -- Annual", "Average Equal Weighted Returns -- Annual", "Sum of BE / Sum of ME"}
+    assert s["Sum of BE / Sum of ME"]["years"]["1926"] == [0.27, 0.13, 0.61]  # 비율은 나누지 않음
     vw = s["Average Value Weighted Returns -- Annual"]
     assert vw["columns"] == ["NoDur", "Durbl", "Other"]
     assert vw["years"]["1927"] == [0.25, -0.105, None]  # -99.99 → 결측
