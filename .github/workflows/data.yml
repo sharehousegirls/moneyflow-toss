@@ -29,7 +29,7 @@ jobs:
         run: |
           UA="${{ secrets.SEC_CONTACT }}"; UA="${UA:-moneyflow-toss sharehousegirls@users.noreply.github.com}"
           for u in https://www.sec.gov/files/company_tickers_exchange.json https://data.sec.gov/api/xbrl/frames/us-gaap/NetIncomeLoss/USD/CY2024.json; do
-            echo "== $u"; curl -s -o /tmp/r -w "%{http_code}\n" -H "User-Agent: $UA" "$u"; head -c 300 /tmp/r; echo
+            echo "== $u"; curl -s -o /tmp/r -w "%{http_code}\n" -H "User-Agent: $UA" "$u"; sed -e 's/<[^>]*>//g' /tmp/r | tr -s ' \n' | head -c 600; echo
           done
       - name: 기업 리스트 (SEC EDGAR)
         continue-on-error: true
