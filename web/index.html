@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>전설의 투자자 대결</title>
 <meta name="claude:search" content="버핏, 그레이엄, 피터 린치, 레이 달리오, 리버모어, 오닐의 투자 규칙을 1928~2025년 실제 미국 자산 연간 수익률에 적용해 대결시키는 투자 시뮬레이션. 시기와 원금을 고르면 연도별로 순위가 바뀌는 레이스와 수익률 그래프, 최종 성적표가 나온다. 투자자마다 세부 조정으로 그 투자자 기준을 통과한 자산 후보를 골라 넣을 수 있다. 토스 미니앱 스타일의 모바일 화면.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
@@ -12,8 +12,7 @@
    PICTURE: 레이스 보드(움직이는 막대 순위) + 자라나는 자산 곡선
    COLOUR and TYPE: 회색 바탕, 흰 카드, 토스 블루 강조, 투자자별 고유색 / Pretendard
    LAYOUT: 480px 앱 화면 한 줄 세로 흐름, 하단 고정 CTA */
-:root{color-scheme:light dark;--bg:light-dark(#f2f4f6,#101013);--card:light-dark(#fff,#1d1d22);--ink:light-dark(#191f28,#f2f4f6);--sub:light-dark(#6b7684,#9aa2ad);--line:light-dark(#e5e8eb,#2c2c33);--chip:light-dark(#f2f4f6,#2a2a31);--blue:#3182f6;--red:#f04452;--up:#f04452;--down:#3182f6}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#f2f4f6;--card:#fff;--ink:#191f28;--sub:#6b7684;--line:#e5e8eb;--chip:#f2f4f6;--blue:#3182f6;--red:#f04452;--up:#f04452;--down:#3182f6}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 .app{max-width:480px;margin:0 auto;padding:0 16px 120px}
@@ -30,9 +29,17 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-
 <div class="app">
 
 <style>
+.pg{display:none}.pg.on{display:block;animation:fade .25s ease-out}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.pback{border:0;background:none;color:var(--sub);font-size:15px;font-weight:600;min-height:44px;padding:0 4px;margin-top:8px}
+.in-toss .pback{display:none!important}
 .top{padding:28px 4px 6px}
 .top .sub{margin-top:8px}
+.foot{font-size:12.5px;color:var(--sub);padding:18px 6px 0;line-height:1.6}
 </style>
+<button class="pback" id="pback" hidden>‹ 이전</button>
+
+<main class="pg on" id="p1">
 <header class="top">
   <h1>전설의 투자자들,<br>같은 시장에서 붙으면 누가 이길까?</h1>
   <p class="sub">1928~2025년 실제 미국 시장 수익률에 투자 대가들의 원칙을 그대로 적용해 봐요.</p>
@@ -58,6 +65,8 @@ select{width:100%;margin-top:4px;font:inherit;font-size:16px;font-weight:600;pad
   <div class="lbl">처음 넣을 돈</div>
   <div class="chips" id="amts"></div>
 </section>
+<p class="foot">교육용 모의투자예요. 실제 투자 권유가 아니고, 과거 성과가 미래 수익을 보장하지 않아요.</p>
+</main>
 
 <style>
 .inv{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
@@ -75,14 +84,15 @@ details.more summary{font-size:13px;color:var(--blue);cursor:pointer;font-weight
 details.more div{font-size:13.5px;color:var(--sub);margin-top:6px;line-height:1.55}
 .grp{font-size:13px;color:var(--sub);font-weight:600;margin:16px 0 0}
 </style>
-<section class="card">
-  <h2>누구를 출전시킬까요?</h2>
-  <div id="invs"></div>
-</section>
+<main class="pg" id="p2">
+<header class="top">
+  <h1>누구를 출전시킬까요?</h1>
+  <p class="sub" id="p2sub"></p>
+</header>
+<section class="card"><div id="invs"></div></section>
+</main>
 
 <style>
-.race{display:none}
-.race.on{display:block}
 .yr{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .yr strong{font-size:clamp(40px,12vw,52px);font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
 .ev{min-height:44px;margin:8px 0 14px;font-size:15px;font-weight:600}
@@ -99,47 +109,78 @@ details.more div{font-size:13.5px;color:var(--sub);margin-top:6px;line-height:1.
 .ln .chg{font-size:12px;font-weight:600;margin-left:4px;white-space:nowrap}
 .ctrl{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
 .btn2{border:0;background:var(--chip);border-radius:12px;padding:0 14px;min-height:44px;font-weight:600;font-size:15px}
-.fig{position:relative;height:240px;margin-top:6px}
-.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.note{font-size:12px;color:var(--sub);margin-top:6px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle;flex:none}
+.pos{color:var(--up)}.neg{color:var(--down)}
+.fin{display:none}.fin.on{display:block;animation:fade .3s ease-out}
+.fin .big{font-size:clamp(30px,9vw,40px);font-weight:800;letter-spacing:-.03em;line-height:1.15;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.fl{list-style:none;margin:16px 0 0;padding:0}
+.fl li{display:flex;align-items:center;gap:6px;padding:12px 0;border-top:1px solid var(--line);font-size:15px}
+.fl .r{width:20px;font-weight:700;color:var(--sub)}
+.fl .n{font-weight:700;flex:1}
+.fl .a{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fl .m{display:block;font-size:12.5px;font-weight:600}
 </style>
-<section class="card race" id="race">
+<main class="pg" id="p3">
+<section class="card">
   <div class="yr"><strong id="yNow">1929</strong><span class="sub" id="yProg"></span></div>
   <div class="ev" id="ev"></div>
   <div class="board" id="board"></div>
   <div class="ctrl">
     <button class="btn2" id="bPlay">일시정지</button>
     <button class="btn2" id="bSpeed">속도 1배</button>
-    <button class="btn2" id="bSkip">결과 바로 보기</button>
   </div>
 </section>
-
-<section class="card race" id="chartCard">
-  <h2>자산이 이렇게 불어났어요</h2>
-  <div class="fig"><svg id="chart" role="img" aria-label="투자자별 자산 변화 그래프"></svg></div>
-  <p class="note" id="scaleNote"></p>
+<section class="card fin" id="final">
+  <p class="sub" id="finLead"></p>
+  <p class="big" id="finBig"></p>
+  <p class="sub" id="finSub"></p>
+  <ul class="fl" id="finList"></ul>
 </section>
+</main>
 
 <style>
+.fig{position:relative;height:260px;margin-top:6px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.note{font-size:12px;color:var(--sub);margin-top:6px}
+.lgd{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px;font-weight:600}
 .verdict{font-size:20px;font-weight:700;line-height:1.4;margin:0 0 4px;text-wrap:balance}
-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:14px}
-th{font-size:12px;color:var(--sub);font-weight:600;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:14px}
+th{font-size:12.5px;white-space:nowrap;color:var(--sub);font-weight:600;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
 th:first-child,td:first-child{text-align:left}
-td{padding:11px 4px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
-td:first-child{font-weight:700}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
-.pos{color:var(--up)}.neg{color:var(--down)}
+td{padding:12px 4px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+td:first-child{font-weight:700;white-space:normal}
 .insight{margin:14px 0 0;padding:0;list-style:none}
 .insight li{padding:10px 0;border-top:1px solid var(--line);font-size:14.5px}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--sub);font-weight:500}.stack td:empty{display:none}}
+.stabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-top:4px}
+.stabs .chip{flex:none}
+.co{padding:12px 0;border-top:1px solid var(--line)}
+.co b{font-size:15px}.co .tk{font-size:12px;font-weight:700;color:var(--blue);background:#e8f3ff;border-radius:6px;padding:2px 6px;margin-right:6px}
+.co p{margin:3px 0 0;font-size:13px;color:var(--sub)}
 </style>
-<section class="card race" id="result">
+<main class="pg" id="p4">
+<section class="card">
+  <h2>자산이 이렇게 불어났어요</h2>
+  <div class="fig"><svg id="chart" role="img" aria-label="투자자별 자산 변화 그래프"></svg></div>
+  <div class="lgd" id="lgd"></div>
+  <p class="note" id="scaleNote"></p>
+</section>
+<section class="card">
   <h2>최종 성적표</h2>
   <p class="verdict" id="verdict"></p>
-  <table class="stack"><thead><tr><th>투자자</th><th>최종 금액</th><th>연평균</th><th>최대 낙폭</th><th>최악의 해</th></tr></thead><tbody id="tb"></tbody></table>
+  <table><thead><tr><th>투자자</th><th>연평균 수익률</th><th>MDD</th></tr></thead><tbody id="tb"></tbody></table>
+  <p class="note">연평균 수익률은 매년 평균 몇 %씩 불어났는지, MDD(최대 낙폭)는 가장 높았던 때보다 가장 많이 떨어졌던 비율이에요. 연말 금액으로 계산해서 한 해 중간의 낙폭은 빠져 있어요.</p>
   <ul class="insight" id="ins"></ul>
 </section>
+<section class="card" id="stkCard">
+  <h2>투자자 기준에 맞는 미국 기업</h2>
+  <p class="sub" id="stkLead">각 투자자의 기준을 최근 공시 재무제표에 적용해 걸러낸 기업이에요.</p>
+  <div class="stabs" id="stabs"></div>
+  <div id="stkBody"></div>
+</section>
+<p class="foot">데이터: Aswath Damodaran(NYU) 미국 자산 연간 총수익률 1928–2025, Kenneth R. French Data Library 12개 업종 포트폴리오, SEC EDGAR 재무 공시. 달러 기준 명목 수익률이며 세금·수수료·환율·물가는 반영하지 않았어요. 투자자 규칙은 공개된 원칙을 연 1회 리밸런싱 규칙으로 옮긴 해석이고, 실제 운용 성과와는 달라요. 교육용 모의투자이며 투자 권유가 아니에요.</p>
+</main>
 
+</div>
 <style>
 .mode{font-size:12.5px;font-weight:600;color:var(--blue);margin-top:4px}
 .mode.d{color:var(--sub)}
@@ -182,17 +223,11 @@ td:first-child{font-weight:700}
 </div>
 
 <style>
-.foot{font-size:12.5px;color:var(--sub);padding:18px 6px 0;line-height:1.6}
-.foot a{color:var(--sub)}
 .cta{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 70%,transparent)}
 .cta button{display:block;width:100%;max-width:448px;margin:0 auto;border:0;border-radius:16px;background:var(--blue);color:#fff;font-size:17px;font-weight:700;min-height:56px}
 .cta button:disabled{opacity:.4}
 </style>
-<footer class="foot">
-  데이터: Aswath Damodaran(NYU) 미국 자산 연간 총수익률 1928–2025 — S&amp;P 500(배당 포함), 소형주, 3개월 국채(현금), 10년 국채, 부동산, 금. 달러 기준 명목 수익률이며 세금·수수료·환율·물가는 반영하지 않았어요. 투자자 규칙은 각자의 공개된 원칙을 연 1회 리밸런싱 규칙으로 단순하게 옮긴 해석이고, 실제 운용 성과와는 달라요. 업종 데이터는 Kenneth R. French Data Library의 12개 업종 포트폴리오(시가총액가중)예요. 투자 권유가 아니에요. <a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html">원본 데이터</a>
-</footer>
-</div>
-<div class="cta"><button id="go">대결 시작하기</button></div>
+<div class="cta"><button id="go">다음</button></div>
 
 <script>
 {
@@ -418,7 +453,7 @@ const drawScen=()=>{$('scen').innerHTML=SCEN.map((s,i)=>`<button class="chip" da
 const drawAmt=()=>{$('amts').innerHTML=AMT.map((a,i)=>`<button class="chip" data-i="${i}" aria-pressed="${a.v===amt}">${a.n}</button>`).join('')};
 const modeTxt=s=>s.base?'':tune[s.id]?(isInd(tune[s.id])?`<div class="mode">세부 조정 · 업종 ${tune[s.id].filter(k=>k.startsWith('i:')).length}개: ${tune[s.id].filter(k=>k.startsWith('i:')).map(name).join(', ')}</div>`:`<div class="mode">세부 조정 · ${tune[s.id].map(name).join(', ')}${s.fix?' + 현금 대피':''}</div>`):'<div class="mode d">기본 규칙으로 투자</div>';
 const invRow=s=>`<div class="inv"><div class="av" style="background:${s.color}">${s.ini}</div><div><b>${s.name}</b><span class="tag">${s.tag}</span><p>${s.rule}</p>${modeTxt(s)}${s.base?'':`<button class="adj" data-adj="${s.id}">세부 조정</button>`}<details class="more"><summary>규칙 자세히</summary><div>${s.detail}</div></details></div><button class="tg" data-id="${s.id}" aria-pressed="${on[s.id]}" aria-label="${s.name} 출전"></button></div>`;
-const drawInv=()=>{$('invs').innerHTML=STRATS.filter(s=>!s.base).map(invRow).join('')+'<p class="grp">비교 기준선</p>'+STRATS.filter(s=>s.base).map(invRow).join('');$('go').disabled=!STRATS.some(s=>on[s.id])};
+const drawInv=()=>{$('invs').innerHTML=STRATS.filter(s=>!s.base).map(invRow).join('')+'<p class="grp">비교 기준선</p>'+STRATS.filter(s=>s.base).map(invRow).join('');if(window.mfReady)setCta()};
 $('scen').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const s=SCEN[b.dataset.i];ys=s.a;ye=s.b;drawScen();drawYears()});
 $('amts').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;amt=AMT[b.dataset.i].v;drawAmt()});
 $('ys').addEventListener('change',e=>{ys=+e.target.value;if(ye<ys){ye=ys;drawYears()}drawScen()});
@@ -488,24 +523,80 @@ const drawChart=()=>{if(!R.length)return;const W=chart.clientWidth,H=chart.clien
   chart.innerHTML=g};
 const ro=new ResizeObserver(drawChart);ro.observe(chart);
 
-const results=()=>{const s=[...R].sort((a,b)=>b.v-a.v),w=s[0],idxR=R.find(o=>o.s.id==='index');
-  $('verdict').textContent=`${ys}~${ye}년, 1등은 ${w.s.name}. ${fmt(amt)}이 ${fmt(w.v)}이 됐어요.`;
-  $('tb').innerHTML=s.map(o=>`<tr><td><span class="dot" style="background:${o.s.color}"></span>${o.s.name}${tune[o.s.id]?' (조정)':''}</td><td>${fmt(o.v)}</td><td class="${o.cagr>=0?'pos':'neg'}">${pct(o.cagr)}</td><td class="neg">${pct(o.mdd)}</td><td>${o.worst.y?o.worst.y+'년 '+pct(o.worst.r):'-'}</td></tr>`).join('');
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pp=r=>(r*100).toFixed(1)+'%';
+const mult=v=>{const m=v/amt;return m>=1?(m>=100?Math.round(m).toLocaleString('ko-KR'):m.toFixed(m>=10?1:2))+'배':pct(m-1)};
+
+// 3페이지: 끝나는 해 최종 금액
+const showFinal=()=>{const s=[...R].sort((a,b)=>b.v-a.v),w=s[0];
+  $('finLead').textContent=`${ye}년 말, 1등은 ${w.s.name}`;
+  $('finBig').textContent=`${fmt(amt)} → ${fmt(w.v)}`;
+  $('finSub').textContent=`${ye-ys+1}년 동안 원금의 ${mult(w.v)}가 됐어요.`;
+  $('finList').innerHTML=s.map((o,i)=>`<li><span class="r">${i+1}</span><span class="dot" style="background:${o.s.color}"></span><span class="n">${o.s.name}${tune[o.s.id]?' (조정)':''}</span><span class="a">${fmt(o.v)}<span class="m ${o.v>=amt?'pos':'neg'}">원금의 ${mult(o.v)}</span></span></li>`).join('');
+  $('final').classList.add('on')};
+
+// 4페이지: 그래프 + 성적표(연평균·MDD) + 기업 리스트
+const results=()=>{const byC=[...R].sort((a,b)=>b.cagr-a.cagr),w=byC[0],idxR=R.find(o=>o.s.id==='index');
+  $('verdict').textContent=`연평균 수익률 1등은 ${w.s.name}, 해마다 평균 ${pct(w.cagr)}씩 불었어요.`;
+  $('tb').innerHTML=byC.map(o=>`<tr><td><span class="dot" style="background:${o.s.color}"></span>${o.s.name}${tune[o.s.id]?' (조정)':''}</td><td class="${o.cagr>=0?'pos':'neg'}">${pct(o.cagr)}</td><td class="neg">${pct(o.mdd)}</td></tr>`).join('');
+  $('lgd').innerHTML=R.map(o=>`<span><span class="dot" style="background:${o.s.color}"></span>${o.s.name}</span>`).join('');
   const safe=[...R].filter(o=>o.s.id!=='cash').sort((a,b)=>b.mdd-a.mdd)[0],ins=[];
   if(safe)ins.push(`가장 덜 흔들린 건 ${safe.s.name}: 고점 대비 최대 ${pct(safe.mdd)}까지만 빠졌어요.`);
-  if(idxR){const beat=R.filter(o=>!o.s.base&&o.v>idxR.v).map(o=>o.s.name);ins.push(beat.length?`지수를 그냥 들고 있는 것보다 나았던 대가: ${beat.join(', ')}.`:'이 기간엔 어떤 대가도 S&P 500 그냥 보유를 이기지 못했어요.')}
-  const crash=R[0].pts.slice(1).reduce((m,p)=>D[p.y].sp<D[m].sp?p.y:m,ys);
-  ins.push(`주식이 가장 크게 빠진 ${crash}년(${pct(D[crash].sp)}) 성적: `+[...R].sort((a,b)=>b.pts.find(p=>p.y===crash).r-a.pts.find(p=>p.y===crash).r).map(o=>`${o.s.name} ${pct(o.pts.find(p=>p.y===crash).r)}`).join(', ')+'.');
-  $('ins').innerHTML=ins.map(t=>`<li>${t}</li>`).join('');$('result').classList.add('on')};
+  if(idxR){const beat=R.filter(o=>!o.s.base&&o.cagr>idxR.cagr).map(o=>o.s.name);ins.push(beat.length?`S&P 500을 그냥 들고 있는 것보다 연평균 수익률이 높았던 대가: ${beat.join(', ')}.`:'이 기간엔 어떤 대가도 S&P 500 그냥 보유의 연평균 수익률을 넘지 못했어요.')}
+  $('ins').innerHTML=ins.map(t=>`<li>${t}</li>`).join('');
+  stkTab=R.find(o=>!o.s.base)?.s.id||'buffett';drawStk()};
 
-const stop=()=>{clearInterval(timer);timer=null;playing=false;$('bPlay').textContent=idx>=R[0].pts.length-1?'다시 보기':'계속 재생'};
-const tick=()=>{if(idx>=R[0].pts.length-1){stop();results();return}idx++;frame()};
-const play=()=>{if(idx>=R[0].pts.length-1){idx=0;$('result').classList.remove('on')}clearInterval(timer);playing=true;$('bPlay').textContent='일시정지';timer=setInterval(tick,900/speed);frame()};
+// 기업 리스트 (SEC EDGAR, data/stocks.json)
+let STOCKS=null,stkTab='buffett';
+const MET={buffett:x=>`5년 평균 ROE ${pp(x.roe5)} · 영업이익률 ${pp(x.opm)} · 부채/자본 ${x.de.toFixed(2)}`,
+ graham:x=>`근사 PER ${x.per.toFixed(1)} · 근사 PBR ${x.pbr.toFixed(2)} · 유동비율 ${x.cr.toFixed(1)}`,
+ lynch:x=>`EPS 성장 연 ${pp(x.gr)} · 근사 PER ${x.per.toFixed(1)} · 근사 PEG ${x.peg.toFixed(2)}`,
+ oneil:x=>`EPS 3년 연평균 ${pp(x.gr3)} · ROE ${pp(x.roe)}`};
+const drawStk=()=>{const ids=STRATS.filter(s=>!s.base).map(s=>s.id);
+  $('stabs').innerHTML=ids.map(id=>`<button class="chip" data-id="${id}" aria-pressed="${id===stkTab}">${STRATS.find(s=>s.id===id).name}</button>`).join('');
+  if(!STOCKS){$('stkBody').innerHTML='<div class="wait"><b>기업 데이터를 준비 중이에요</b>다음 업데이트에서 열려요.</div>';return}
+  if(STOCKS.nolist[stkTab]){$('stkBody').innerHTML=`<div class="wait">${esc(STOCKS.nolist[stkTab])}</div>`;return}
+  const L=STOCKS.lists[stkTab],c=STOCKS.criteria[stkTab];
+  $('stkBody').innerHTML=`<details class="more"><summary>선별 기준 보기</summary><ol class="crit">${c.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details>`+
+   (L.count?`<p class="hd2">${STOCKS.asof}년 회계연도 기준 ${L.count}곳 통과${L.count>L.items.length?` · 상위 ${L.items.length}곳`:''}</p>`+L.items.map(x=>`<div class="co"><b><span class="tk">${esc(x.t)}</span>${esc(x.n)}</b><p>${esc(MET[stkTab](x))}</p></div>`).join(''):`<div class="wait">이 기준을 모두 통과한 기업이 없어요.</div>`)+
+   `<p class="note">PER·PBR은 주가 대신 공시의 유동주식 시가로 계산한 근사치예요. 지금 상장된 NYSE·Nasdaq 기업만 대상이에요. 매수 추천이 아닌 교육용 예시예요. 출처: SEC EDGAR (${esc(STOCKS.retrieved)} 수집)</p>`};
+$('stabs').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;stkTab=b.dataset.id;drawStk()});
+fetch('data/stocks.json').then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{STOCKS=j;if(page===4)drawStk()}).catch(()=>{STOCKS=null});
+
+// 레이스
+const done=()=>idx>=R[0].pts.length-1;
+const stop=()=>{clearInterval(timer);timer=null;playing=false;$('bPlay').textContent=done()?'다시 보기':'계속 재생';setCta()};
+const finish=()=>{stop();showFinal();setCta();setTimeout(()=>$('final').scrollIntoView({behavior:'smooth',block:'start'}),150)};
+const tick=()=>{if(done()){finish();return}idx++;frame();if(done())finish()};
+const play=()=>{if(done()){idx=0;$('final').classList.remove('on')}clearInterval(timer);playing=true;$('bPlay').textContent='일시정지';timer=setInterval(tick,900/speed);frame();setCta()};
 $('bPlay').addEventListener('click',()=>playing?stop():play());
 $('bSpeed').addEventListener('click',()=>{speed=speed===1?2:speed===2?4:1;$('bSpeed').textContent='속도 '+speed+'배';if(playing)play()});
-$('bSkip').addEventListener('click',()=>{idx=R[0].pts.length-1;frame();stop();results()});
-$('go').addEventListener('click',()=>{R=simulate();idx=0;$('board').innerHTML='';$('result').classList.remove('on');['race','chartCard'].forEach(i=>$(i).classList.add('on'));$('go').textContent='조건 바꿔서 다시 대결';$('race').scrollIntoView({behavior:'smooth',block:'start'});speed=ye-ys>40?4:1;$('bSpeed').textContent='속도 '+speed+'배';play()});
+
+// 페이지 이동: 1 시점 → 2 출전 → 3 레이스·최종 금액 → 4 그래프·성적표
+let page=1;
+const setCta=()=>{const g=$('go');g.disabled=false;
+  if(page===1)g.textContent='다음';
+  else if(page===2){g.textContent='대결 시작';g.disabled=!STRATS.some(s=>on[s.id])}
+  else if(page===3)g.textContent=R.length&&done()?'그래프와 성적표 보기':'결과 바로 보기';
+  else g.textContent='처음부터 다시 하기'};
+const go=n=>{if(page===3&&n!==3)stop();page=n;
+  document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id==='p'+n));
+  $('pback').hidden=n===1;window.scrollTo(0,0);
+  if(n===2)$('p2sub').textContent=`${ys}~${ye}년, ${fmt(amt)}으로 대결해요. 세부 조정에서 투자자 기준에 맞는 자산이나 업종을 골라 넣을 수 있어요.`;
+  if(n===4){results();drawChart()}
+  setCta()};
+const start=()=>{R=simulate();idx=0;$('board').innerHTML='';$('final').classList.remove('on');go(3);speed=ye-ys>40?4:1;$('bSpeed').textContent='속도 '+speed+'배';play()};
+$('go').addEventListener('click',()=>{
+  if(page===1)go(2);
+  else if(page===2)start();
+  else if(page===3){if(done())go(4);else{idx=R[0].pts.length-1;frame();finish()}}
+  else go(1)});
+$('pback').addEventListener('click',()=>window.mfNav.back());
+// 토스 미니앱의 뒤로가기도 이 함수를 써요: 처리했으면 true, 첫 화면이면 false(앱 종료)
+window.mfNav={back:()=>{if($('sh').classList.contains('on')){close();return true}if(page>1){go(page-1);return true}return false}};
+setCta();window.mfReady=true;
 }
+
 </script>
 </body>
 </html>

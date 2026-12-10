@@ -1,0 +1,19 @@
+{
+  "name": "moneyflow-toss-miniapp",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "prepare-web": "node scripts/prepare.mjs",
+    "dev": "npm run prepare-web && vite dev",
+    "build": "npm run prepare-web && vite build && ait build",
+    "deploy": "ait deploy"
+  },
+  "dependencies": {
+    "@apps-in-toss/web-framework": "3.0.4"
+  },
+  "devDependencies": {
+    "typescript": "~5.7.2",
+    "vite": "^6.2.0"
+  }
+}

@@ -16,12 +16,26 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: 파서 테스트
-        run: python tests/test_kenfrench.py
+      - name: 파서·선별 로직 테스트
+        run: |
+          python tests/test_kenfrench.py
+          python tests/test_edgar.py
       - name: 데이터 받기
         run: python pipeline/kenfrench.py
       - name: 앱용 데이터 만들기
         run: python pipeline/build_app_data.py
+      - name: SEC 접속 확인
+        continue-on-error: true
+        run: |
+          UA="${{ secrets.SEC_CONTACT }}"; UA="${UA:-moneyflow-toss sharehousegirls@users.noreply.github.com}"
+          for u in https://www.sec.gov/files/company_tickers_exchange.json https://data.sec.gov/api/xbrl/frames/us-gaap/NetIncomeLoss/USD/CY2024.json; do
+            echo "== $u"; curl -s -o /tmp/r -w "%{http_code}\n" -H "User-Agent: $UA" "$u"; sed -e 's/<[^>]*>//g' /tmp/r | tr -s ' \n' | head -c 600; echo
+          done
+      - name: 기업 리스트 (SEC EDGAR)
+        continue-on-error: true
+        env:
+          SEC_CONTACT: ${{ secrets.SEC_CONTACT }}
+        run: python pipeline/edgar.py
       - name: 바뀐 데이터 커밋
         run: |
           git config user.name "github-actions[bot]"
