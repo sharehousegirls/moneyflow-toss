@@ -2,8 +2,7 @@ name: 토스 미니앱 번들 빌드 (.ait)
 
 on:
   push:
-    branches: [main]
-    paths: ["web/**", "toss/**"]
+    paths: ["web/**", "toss/**", ".github/workflows/toss-build.yml"]
   workflow_dispatch:
 
 permissions:
